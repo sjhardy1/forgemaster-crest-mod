@@ -8,6 +8,8 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
+    <!-- Allows access to the game's private members at runtime -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
     <!-- Ignore warning about processor architecture mismatch with PlayMaker ConditionalExpression -->
@@ -21,7 +23,7 @@
 
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <RepositoryUrl>https://github.com/greatbabyred/forgemaster-crest-mod</RepositoryUrl>
+    <RepositoryUrl>https://github.com/sjhardy1/forgemaster-crest-mod</RepositoryUrl>
 
     <!-- Fallback language for I18N -->
     <NeutralLanguage>EN</NeutralLanguage>
@@ -49,6 +51,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Assets/*.png" LogicalName="%(Filename)%(Extension)" />
     <Folder Remove="thunderstore/temp;thunderstore/dist" />
     <None Include="README.md" Pack="True" PackagePath="README.md" />
     <None Include="thunderstore/icon.png" Pack="True" PackagePath="icon.png" />
@@ -67,7 +70,7 @@
     <!-- Local install -->
     <Copy
       SourceFiles="@(Binaries)"
-      DestinationFolder="$(SilksongPluginsFolder)/greatbabyred-$(AssemblyTitle)/%(Binaries.LocalDir)"
+      DestinationFolder="$(SilksongPluginsFolder)/sjhardy1-$(AssemblyTitle)/%(Binaries.LocalDir)"
       Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')"
     />
 

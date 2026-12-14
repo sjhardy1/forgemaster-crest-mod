@@ -1,0 +1,76 @@
+using BepInEx;
+using BepInEx.Logging;
+using HarmonyLib;
+using Needleforge;
+using Needleforge.Data;
+using TeamCherry.Localization;
+using UnityEngine;
+
+namespace ForgemasterCrest;
+
+[BepInAutoPlugin(id: "io.github.sjhardy1.forgemastercrest")]
+[BepInDependency("io.github.needleforge", "0.10.0")]
+[BepInDependency("org.silksong-modding.fsmutil", "0.3.17")]
+[BepInDependency("org.silksong-modding.prepatcher", "1.4.0")]
+[BepInDependency("org.silksong-modding.i18n", "1.1.1")]
+public partial class ForgemasterCrestPlugin : BaseUnityPlugin
+{
+    /// <summary>Internal crest name. Written to save files, so don't change it after release.</summary>
+    internal const string CrestName = "Forgemaster";
+
+    internal static CrestData Crest { get; private set; } = null!;
+
+    internal static ManualLogSource Log { get; private set; } = null!;
+
+    private void Awake()
+    {
+        Log = Logger;
+
+        // Needleforge requires crests to be registered during Awake.
+        // Anything not set here (like the HUD frame) falls back to the Hunter crest.
+        Crest = NeedleforgePlugin.AddCrest(
+            name: CrestName,
+            displayName: new LocalisedString($"Mods.{Id}", "CREST_NAME"),
+            description: new LocalisedString($"Mods.{Id}", "CREST_DESC"),
+            RealSprite: Art.LoadSprite("crest_line", 100),
+            Silhouette: Art.LoadSprite("crest_fill", 100),
+            CrestGlow: Art.LoadSprite("crest_glow", 100)
+        );
+
+        AddToolSlots();
+        FlameMoveset.Setup(Crest);
+
+        // Binding heals nothing by itself; completing it raises the shield instead.
+        Crest.BindEvent += (healPerBind, numBinds, secondsPerBind, _) =>
+        {
+            healPerBind.Value = 0;
+            numBinds.Value = 1;
+            secondsPerBind.Value = Tools.Multibinder ? 1.5f : 1.2f;
+        };
+        Crest.BindCompleteEvent += ForgeShield.Raise;
+
+        Harmony harmony = new(Id);
+        harmony.PatchAll(typeof(ForgemasterCrestPlugin).Assembly);
+        ShieldDamagePatch.Apply(harmony);
+
+        Logger.LogInfo($"Plugin {Name} ({Id}) has loaded!");
+    }
+
+    /// <summary>The positions match the circles drawn by tools/generate_sprites.py.</summary>
+    private static void AddToolSlots()
+    {
+        // Saves refer to slots by their order, so only ever add new ones to the end. Skills and
+        // red tools share their bindings, so each of those needs a different one.
+        Crest.AddBlueSlot(new Vector2(0f, 1.5f), isLocked: false);
+        Crest.AddRedSlot(AttackToolBinding.Up, new Vector2(-0.87f, -1.65f), isLocked: false);
+
+        // Unlocked with memory lockets.
+        Crest.AddBlueSlot(new Vector2(-1.75f, 0.6f), isLocked: true);
+        Crest.AddBlueSlot(new Vector2(1.75f, 0.6f), isLocked: true);
+        Crest.AddRedSlot(AttackToolBinding.Down, new Vector2(0.87f, -1.65f), isLocked: true);
+
+        Crest.AddSkillSlot(AttackToolBinding.Neutral, new Vector2(0f, -0.2f), isLocked: false);
+
+        Crest.ApplyAutoSlotNavigation(angleRange: 80f);
+    }
+}
