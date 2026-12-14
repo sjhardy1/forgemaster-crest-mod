@@ -30,7 +30,7 @@ internal static class ShieldHud
     private static Sprite Load(string name)
     {
         if (!Sprites.TryGetValue(name, out Sprite sprite) || !sprite)
-            Sprites[name] = sprite = Art.LoadSprite(name, 128);
+            Sprites[name] = sprite = Art.LoadSprite(name, 128, mipmaps: true);
         return sprite;
     }
 
