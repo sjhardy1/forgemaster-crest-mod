@@ -42,6 +42,10 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
         // It's found in the Chapel of the Forgemaster.
         Crest.UnlockedAtStart = false;
 
+        // Needleforge hides crests from Eva otherwise. Her rewards need fixed numbers of slots, so
+        // having more of them never puts one out of reach.
+        Crest.slotsCountForEvaQuest = true;
+
         AddToolSlots();
         ForgeHudFrame.Setup(Crest);
         FlameMoveset.Setup(Crest);

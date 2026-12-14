@@ -59,3 +59,25 @@ internal static class FlameImbuement
             sprite.color = EmberTint;
     }
 }
+
+/// <summary>
+/// The game clears the colour when an attack gets cancelled, for example by turning around, but the
+/// wave can stay visible until the end of its animation. Every attack sets its own colour when it
+/// starts, so there's no need to clear it.
+/// </summary>
+[HarmonyPatch(typeof(NailAttackBase), nameof(NailAttackBase.OnCancelAttack))]
+internal static class KeepFlameColourPatch
+{
+    [HarmonyPrefix]
+    private static void Remember(NailAttackBase __instance, out Color? __state) =>
+        __state = __instance.slashSprite && __instance.TryGetComponent(out FlameTrail _)
+            ? __instance.slashSprite.color
+            : null;
+
+    [HarmonyPostfix]
+    private static void Restore(NailAttackBase __instance, Color? __state)
+    {
+        if (__state is { } colour)
+            __instance.slashSprite.color = colour;
+    }
+}
