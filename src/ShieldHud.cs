@@ -6,16 +6,33 @@ using Object = UnityEngine.Object;
 
 namespace ForgemasterCrest;
 
-/// <summary>Replaces the masks in the HUD with steel shields while the player is shielded.</summary>
+/// <summary>Replaces the masks in the HUD with bells while the player is shielded.</summary>
 internal static class ShieldHud
 {
     private static readonly List<ShieldMask> Masks = [];
 
-    private static Sprite? _full, _empty;
+    private static readonly Dictionary<string, Sprite> Sprites = [];
 
-    internal static Sprite Full => _full ? _full! : _full = Art.LoadSprite("mask_shield", 128);
+    internal static Sprite Empty => Load("mask_bell_empty");
 
-    internal static Sprite Empty => _empty ? _empty! : _empty = Art.LoadSprite("mask_shield_empty", 128);
+    /// <param name="isReinforced">Whether the shield can take a hit without breaking, from Warding Bell.</param>
+    /// <param name="glimmer">Frame of the light passing over the bell, from 1, or 0 for none. Like the
+    /// masks they replace, lifeblood bells don't have it.</param>
+    internal static Sprite Full(bool isLifeblood, bool isReinforced, int glimmer)
+    {
+        if (isLifeblood)
+            return Load(isReinforced ? "mask_bell_blue_gold" : "mask_bell_blue");
+
+        string name = isReinforced ? "mask_bell_gold" : "mask_bell";
+        return Load(glimmer > 0 ? $"{name}_glimmer{glimmer}" : name);
+    }
+
+    private static Sprite Load(string name)
+    {
+        if (!Sprites.TryGetValue(name, out Sprite sprite) || !sprite)
+            Sprites[name] = sprite = Art.LoadSprite(name, 128);
+        return sprite;
+    }
 
     internal static void Show()
     {

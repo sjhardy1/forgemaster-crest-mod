@@ -3,23 +3,21 @@ using UnityEngine;
 
 namespace ForgemasterCrest;
 
-/// <summary>A shield drawn over a single HUD mask, which is made invisible in the meantime.</summary>
+/// <summary>A bell drawn over a single HUD mask, which is made invisible in the meantime.</summary>
 internal sealed class ShieldMask : MonoBehaviour
 {
     private const float PopTime = 0.2f;
     private const float FadeTime = 0.18f;
 
-    private static readonly Color Steel = Color.white;
-    private static readonly Color Lifeblood = new(0.55f, 0.8f, 1f);
-
-    /// <summary>Tint while the shield can take a hit without breaking, from Warding Bell.</summary>
-    private static readonly Color Reinforced = new(1f, 0.82f, 0.5f);
+    /// <summary>The masks' idle animation is a still image followed by this many frames of glimmer.</summary>
+    private const int GlimmerFrames = 4;
 
     private readonly List<(tk2dSprite sprite, Color colour)> _hidden = [];
 
     private SpriteRenderer _renderer = null!;
     private MeshRenderer? _maskRenderer;
     private Transform? _maskIdle;
+    private tk2dSpriteAnimator? _maskAnimator;
     private int? _number;
     private bool _wasFull;
     private bool _dismissed;
@@ -36,6 +34,8 @@ internal sealed class ShieldMask : MonoBehaviour
         if (!_maskRenderer && lifeblood)
             _maskRenderer = lifeblood!.GetComponent<MeshRenderer>();
         _maskIdle = mask.transform.Find("Idle");
+        if (_maskIdle)
+            _maskAnimator = _maskIdle!.GetComponent<tk2dSpriteAnimator>();
 
         _renderer = gameObject.AddComponent<SpriteRenderer>();
         if (_maskRenderer)
@@ -98,9 +98,24 @@ internal sealed class ShieldMask : MonoBehaviour
         _wasFull = full;
 
         _renderer.enabled = _number == null ? full : _number <= PlayerData.instance.CurrentMaxHealth;
-        _renderer.color = (_number == null ? Lifeblood : Steel) * (ForgeShield.IsReinforced ? Reinforced : Color.white);
-        _renderer.sprite = full ? ShieldHud.Full : ShieldHud.Empty;
+        _renderer.sprite = full
+            ? ShieldHud.Full(isLifeblood: _number == null, ForgeShield.IsReinforced, GetGlimmer())
+            : ShieldHud.Empty;
         transform.localScale = Vector3.one * (1f + 0.4f * _pop);
+    }
+
+    /// <summary>
+    /// The hidden mask keeps animating, so following it makes the light run along the row of bells
+    /// just as it does with the masks.
+    /// </summary>
+    private int GetGlimmer()
+    {
+        if (!_maskAnimator || !_maskAnimator!.isActiveAndEnabled)
+            return 0;
+        tk2dSpriteAnimationClip? clip = _maskAnimator.CurrentClip;
+        if (clip == null || clip.name != "Health Idle" || clip.frames.Length <= GlimmerFrames)
+            return 0;
+        return Mathf.Clamp(_maskAnimator.CurrentFrame - (clip.frames.Length - GlimmerFrames) + 1, 0, GlimmerFrames);
     }
 
     private bool IsFull()

@@ -52,7 +52,7 @@ class Canvas:
         r = width * self.ppu / 2
         d = ImageDraw.Draw(m)
         d.line(p, fill=255, width=max(1, round(r * 2)), joint="curve")
-        for x, y in (p[0], p[-1]):
+        for x, y in p:  # round joints as well as ends
             d.ellipse((x - r, y - r, x + r, y + r), fill=255)
         return m
 
@@ -147,52 +147,94 @@ def crest():
     white(union(solid, halo)).save(f"{OUT}/crest_glow.png")
 
 
-# --- HUD masks: steel shields with a mask's eyes ----------------------------
+# --- HUD masks: bells, drawn like the game's own masks -----------------------
+# Those are just as slim and tall, with low eyes, a flat light left side, and a flat dark panel
+# on the right that leaves a thin light edge.
 
-SHIELD = mirror(path((0, 0.70),
-                     ((0.18, 0.64), (0.34, 0.60), (0.50, 0.66)),
-                     ((0.58, 0.25), (0.55, -0.30), (0, -0.74))))[:-1]
+DOME = mirror(path((0, 0.53),
+                   ((0.10, 0.52), (0.22, 0.40), (0.30, 0.20)),
+                   ((0.36, 0.05), (0.385, -0.10), (0.375, -0.24)),
+                   ((0.37, -0.32), (0.36, -0.38), (0.35, -0.43)),
+                   ((0.24, -0.49), (0.12, -0.51), (0, -0.51))))
+LIP = mirror(path((0, -0.49),
+                  ((0.13, -0.49), (0.25, -0.47), (0.355, -0.41)),
+                  ((0.37, -0.46), (0.39, -0.50), (0.425, -0.545)),
+                  ((0.30, -0.61), (0.15, -0.635), (0, -0.635))))
+# Widest at the outer top, with a corner at the inner bottom.
+EYE = path((0.10, -0.355),
+           ((0.075, -0.25), (0.10, -0.12), (0.175, -0.105)),
+           ((0.245, -0.09), (0.305, -0.13), (0.295, -0.20)),
+           ((0.285, -0.28), (0.20, -0.345), (0.115, -0.365)),
+           ((0.105, -0.367), (0.102, -0.362), (0.10, -0.355)))
+RING_Y, RING, RING_HOLE = 0.645, 0.115, 0.055
+LINE = 0.04  # thickness of the outline outside of each shape
+
+# Light side, dark side, and glimmer for the bells that have one.
+COPPER = ((164, 103, 74), (112, 66, 49), (218, 152, 114))
+GOLD = ((232, 186, 98), (182, 127, 54), (255, 229, 160))
+LIFEBLOOD = ((98, 187, 214), (55, 136, 184))
+IRON = ((158, 160, 168), (104, 105, 114), (214, 216, 224))
+MISSING = ((49, 31, 31), (70, 36, 47))
+INK, NAVY = (5, 4, 6), (25, 62, 106)
 
 
-def gradient(size, stops):
-    col = Image.new("RGB", (1, size[1]))
-    for y in range(size[1]):
-        t = y / (size[1] - 1)
-        for (a, ca), (b, cb) in zip(stops, stops[1:]):
-            if a <= t <= b:
-                k = (t - a) / (b - a)
-                col.putpixel((0, y), tuple(round(p + (q - p) * k) for p, q in zip(ca, cb)))
-                break
-    return col.resize(size)
-
-
-def mask_shield(full, name):
+def mask_bell(name, body=COPPER, trim=COPPER, ring=IRON, ink=INK, eyes=True, glimmer=0):
+    """glimmer: 1-4 for the frames of a light that passes over the bell from left to right, like the
+    one on the game's own masks: left rim, left side, inner part of the dark side, right rim."""
     c = Canvas(1.3, 1.7, 128)
-    outer = c.fill(SHIELD)
-    inner = c.fill([(x * 0.89, y * 0.89) for x, y in SHIELD])
-    plate = c.fill([(x * 0.72, y * 0.72 - 0.005) for x, y in SHIELD])
+    im = Image.new("RGBA", c.size, (0, 0, 0, 0))
     right = Image.new("L", c.size)
     ImageDraw.Draw(right).rectangle((c.size[0] // 2, 0, *c.size), fill=255)
-    im = Image.new("RGBA", c.size, (0, 0, 0, 0))
-    ink = (10, 11, 18)
-    im.paste(Image.new("RGB", c.size, ink), (0, 0), outer)
-    if full:
-        rim = gradient(c.size, [(0, (236, 242, 250)), (.45, (150, 162, 182)), (1, (74, 82, 104))])
-        face = gradient(c.size, [(0, (128, 140, 162)), (.38, (214, 222, 234)), (.46, (246, 250, 255)),
-                                 (.54, (170, 181, 201)), (1, (92, 101, 124))])
-        im.paste(rim, (0, 0), inner)
-        im.paste(Image.new("RGB", c.size, (44, 49, 66)), (0, 0),
-                 c.fill([(x * 0.76, y * 0.76 - 0.005) for x, y in SHIELD]))
-        im.paste(face, (0, 0), plate)
-        im.paste(Image.new("RGB", c.size, (30, 35, 55)), (0, 0), scale(ImageChops.multiply(plate, right), 0.28))
-        for s in (1, -1):
-            im.paste(Image.new("RGB", c.size, ink), (0, 0), c.disc(s * 0.175, 0.0, 0.085, 0.15))
-            im.paste(Image.new("RGB", c.size, (250, 252, 255)), (0, 0), c.disc(s * 0.40, 0.50, 0.03))
-    else:
-        im.paste(Image.new("RGB", c.size, (70, 77, 96)), (0, 0), inner)
-        im.paste(Image.new("RGB", c.size, (20, 22, 32)), (0, 0),
-                 c.fill([(x * 0.80, y * 0.80 - 0.005) for x, y in SHIELD]))
+
+    def paint(colour, mask):
+        im.paste(Image.new("RGB", c.size, colour), (0, 0), mask)
+
+    def between(left, right, blur=0.0):
+        m = Image.new("L", c.size)
+        ImageDraw.Draw(m).rectangle(((left + 0.65) * c.ppu, 0, (right + 0.65) * c.ppu, c.size[1]), fill=255)
+        return m.filter(ImageFilter.GaussianBlur(blur * c.ppu)) if blur else m
+
+    def lit(inside, rim):
+        if glimmer == 2:
+            return between(-1, 0.015, 0.015)
+        if glimmer == 3:
+            return between(-0.02, 0.12, 0.015)
+        if rim is None:  # too thin for an inner edge, so light the tip
+            return between(-1, -0.3) if glimmer == 1 else between(0.3, 1)
+        within = inside.filter(ImageFilter.MinFilter(2 * round(rim * c.ppu) + 1))
+        return ImageChops.multiply(ImageChops.invert(within), between(-1, 0) if glimmer == 1 else between(0, 1))
+
+    def part(inside, outline, colours, edge, rim=0.06):
+        light, dark = colours[:2]
+        paint(ink, union(inside, outline))
+        paint(light, inside)
+        panel = inside.filter(ImageFilter.MinFilter(2 * round(edge * c.ppu) + 1)) if edge else inside
+        paint(dark, ImageChops.multiply(panel, right))
+        if glimmer:
+            paint(colours[2], ImageChops.multiply(inside, lit(inside, rim)))
+
+    def outline(shape):
+        return c.stroke(shape, LINE * 2, closed=True)
+
+    hole = c.disc(0, RING_Y, RING_HOLE)
+    part(ImageChops.subtract(c.disc(0, RING_Y, RING), hole), c.disc(0, RING_Y, RING + LINE), ring, 0)
+    im.putalpha(ImageChops.subtract(im.getchannel("A"), c.disc(0, RING_Y, RING_HOLE - 0.03)))
+    part(c.fill(LIP), outline(LIP), trim, 0, rim=None)
+    part(c.fill(DOME), outline(DOME), body, 0.03)
+    if eyes:
+        for side in (1, -1):
+            paint(ink, c.fill([(x * side, y) for x, y in EYE]))
     c.down(im).save(f"{OUT}/{name}.png")
+
+
+def mask_bells():
+    for frame in range(5):
+        suffix = f"_glimmer{frame}" if frame else ""
+        mask_bell("mask_bell" + suffix, glimmer=frame)
+        mask_bell("mask_bell_gold" + suffix, body=GOLD, trim=GOLD, glimmer=frame)
+    mask_bell("mask_bell_blue", body=LIFEBLOOD, trim=LIFEBLOOD, ink=NAVY)
+    mask_bell("mask_bell_blue_gold", body=LIFEBLOOD, trim=GOLD, ring=GOLD, ink=NAVY)
+    mask_bell("mask_bell_empty", body=MISSING, trim=MISSING, ring=MISSING, eyes=False)
 
 
 # --- Soft flame lick used by the particles ----------------------------------
@@ -209,6 +251,5 @@ def flame():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     crest()
-    mask_shield(True, "mask_shield")
-    mask_shield(False, "mask_shield_empty")
+    mask_bells()
     flame()
