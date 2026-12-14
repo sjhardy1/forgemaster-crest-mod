@@ -2,5 +2,8 @@
     "CREST_NAME": "Forgemaster",
     "CREST_DESC": "Burn enemies with waves of flame. Bind to shield yourself from incoming blows.",
     "TORCH_NAME": "Torch Filament",
-    "TORCH_DESC": "Filament kindled by the Forgemaster's flame. Sets Silk Skills ablaze, searing the foes they strike."
+    "TORCH_DESC": "Filament kindled by the Forgemaster's flame. Sets Silk Skills ablaze, searing the foes they strike.",
+    "LOCKET_FORGE_DAUGHTER_DESC": "This fine piece of craftsmanship may look like a decorative piece, but it contains stored within it knowledge that may prove useful to you.",
+    "LOCKET_TWELFTH_ARCHITECT_DESC": "You wish for piece of m-m-my knowledge? Very well.",
+    "LOCKET_JUBILANA_DESC": "You know, knowledge is priceless. This curio packed with memories is quite the steal, don't you think?"
 }

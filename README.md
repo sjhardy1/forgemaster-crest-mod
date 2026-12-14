@@ -28,7 +28,23 @@ Some tools work differently on this crest:
 | Magma Bell | Recharges in 3 seconds instead of 5. Hornet can stand on hot floors and cling to hot walls indefinitely, and swim in still lava for up to 3 seconds before it hurts. The swim time comes back on solid ground. |
 | Volt Filament | Becomes Torch Filament, which replaces the electricity of Silk Skills with fire. A single hit sets enemies burning instead of shocking them. |
 
-The crest is currently unlocked from the start.
+## Finding the crest
+
+The crest is bound at the altar in the Chapel of the Forgemaster, a new room in the Deep Docks.
+Its door is in the lower part of the area, off the tall shaft that the sauna also connects to,
+in the alcove on the left where there used to be barrels.
+
+Three more Memory Lockets are for sale, so there are enough to open all of its slots:
+
+| Merchant | Price |
+| --- | --- |
+| Forge Daughter | 240 Rosaries |
+| Twelfth Architect | 500 Rosaries |
+| Jubilana | 550 Rosaries |
+
+If your save file already has the crest from an earlier version and you'd like to find it
+properly, turn on `LockCrestOnNextLoad` in the mod's config file. It locks the crest again the
+next time a save file is loaded, gives back the lockets that were used on it, and turns itself off.
 
 ## Building
 

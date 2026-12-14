@@ -10,8 +10,8 @@ namespace ForgemasterCrest;
 /// </summary>
 internal sealed class ForgeSlam : FsmStateAction
 {
-    private const float AnticTime = 0.28f;
-    private const float RiseSpeed = 9f;
+    private const float AnticTime = 0.42f;
+    private const float RiseSpeed = 15f;
     private const float FallSpeed = 45f;
     private const float MaxFallTime = 3f;
     private const float LandTime = 0.32f;

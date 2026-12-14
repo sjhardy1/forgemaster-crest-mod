@@ -37,6 +37,9 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
             CrestGlow: Art.LoadSprite("crest_glow", 100)
         );
 
+        // It's found in the Chapel of the Forgemaster.
+        Crest.UnlockedAtStart = false;
+
         AddToolSlots();
         FlameMoveset.Setup(Crest);
 
@@ -48,6 +51,9 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
             secondsPerBind.Value = Tools.Multibinder ? 1.5f : 1.2f;
         };
         Crest.BindCompleteEvent += ForgeShield.Raise;
+
+        CrestReset.Init(Config);
+        Chapel.Init();
 
         Harmony harmony = new(Id);
         harmony.PatchAll(typeof(ForgemasterCrestPlugin).Assembly);
