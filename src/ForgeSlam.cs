@@ -11,7 +11,7 @@ namespace ForgemasterCrest;
 internal sealed class ForgeSlam : FsmStateAction
 {
     private const float AnticTime = 0.25f;
-    private const float RiseSpeed = 15f;
+    private const float RiseSpeed = 25f;
     private const float FallSpeed = 45f;
     private const float MaxFallTime = 3f;
     private const float LandTime = 0.32f;
@@ -107,6 +107,7 @@ internal sealed class ForgeSlam : FsmStateAction
         _hc.rb2d.linearVelocity = Vector2.zero;
 
         FlameMoveset.Eruption.StartAttack();
+        SlamSound.Play(_hc.transform.position);
         Vector2 feet = new(_hc.transform.position.x, _hc.col2d.bounds.min.y);
         float size = FlameImbuement.SizeMultiplier;
         FlameFx.Eruption(feet, halfWidth: 5f * size, count: Mathf.RoundToInt(90 * size));

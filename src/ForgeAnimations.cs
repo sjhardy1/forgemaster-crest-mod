@@ -15,7 +15,7 @@ internal static class ForgeAnimations
     // Attack effects. Except for dash attacks, Needleforge expects two trigger frames that
     // turn the hitbox on and off.
     internal const string Wave = "Forge Wave";
-    internal const string Lance = "Forge Lance";
+    internal const string Jet = "Forge Jet";
     internal const string DashLance = "Forge Lance Dash";
     internal const string Plunge = "Forge Plunge";
     internal const string Shockwave = "Forge Shockwave";
@@ -33,7 +33,9 @@ internal static class ForgeAnimations
     {
         SetClips(Effects,
             Clip(Wave, 36, Frames(shaman, "SlashEffect", 2, 3, 4, 5, 6, 7, 8, 9), triggers: [0, 6]),
-            Clip(Lance, 26, Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6), triggers: [0, 4]),
+            // Never seen, it just times the hitbox of FlameJet: slightly longer than the jet
+            // takes to reach its full length.
+            Clip(Jet, 30, Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6, 6, 6), triggers: [0, 8]),
             Clip(DashLance, 23, Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6)),
             // Only one trigger, so the hitbox stays on until the slam ends the attack.
             Clip(Plunge, 24, Frames(hunter, "DashStabEffect", 0, 1, 2, 3), triggers: [0], loopStart: 1),

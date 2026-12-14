@@ -8,12 +8,13 @@ Requires version 1.1 or newer of the game.
 - **Needle:** every attack is wreathed in flame, and repeated hits set enemies burning.
   - **Sideways:** a short, fast wave of flame.
   - **Up:** a wide, low wave overhead.
-  - **Down:** a long, thin streak that also pushes Hornet upwards.
+  - **Down:** a jet of flame that pushes Hornet upwards for as long as it keeps shooting out.
   - **Dash:** a flaming lance. Hornet bounces off enemies it hits.
   - **Charged:** a slam into the ground that erupts in flames. Enemies can't hurt Hornet
     during the dive.
 - **Bind:** instead of healing straight away, Hornet is shielded for 9 seconds and recovers a
   mask every 3 seconds. The shield blocks one hit, which ends it early.
+- **Warmth:** cold builds up 30% slower, on top of the same effect from Flintslate.
 - **Tools:** 1 Silk Skill, 1 red, 1 blue and 1 yellow slot, plus 1 red and 2 blue unlocked with
   Memory Lockets.
 

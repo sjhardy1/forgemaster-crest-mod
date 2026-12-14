@@ -18,6 +18,7 @@ internal sealed class EquipFlames : MonoBehaviour
     private ParticleSystem? _ring;
     private ParticleSystem.MinMaxGradient _ringOriginal;
     private GameObject _flames = null!;
+    private bool? _isFire;
 
     /// <summary>Has to run before the effect is activated, since it plays by itself.</summary>
     internal static void Configure(GameObject effect, bool fire)
@@ -48,6 +49,12 @@ internal sealed class EquipFlames : MonoBehaviour
 
     private void SetFire(bool fire)
     {
+        if (_isFire == fire)
+            return;
+        _isFire = fire;
+
+        // It stays active after it's finished, and would play again when its parts are swapped.
+        gameObject.SetActive(false);
         foreach (ParticleSystem sparks in _sparks)
             sparks.gameObject.SetActive(!fire);
         _flames.SetActive(fire);

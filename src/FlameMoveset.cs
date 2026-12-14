@@ -26,11 +26,17 @@ internal static class FlameMoveset
     private static readonly Vector2[] WaveTinkerHitbox =
         [new(-1.5f, 0.5f), new(-1.7f, 0f), new(-1.5f, -0.5f), new(0f, -0.5f), new(0f, 0.5f)];
 
-    /// <summary>Outline of the Hunter dash stab sprite that the lances are made from.</summary>
+    /// <summary>Outline of the Hunter dash stab sprite that the lance is made from.</summary>
     private static readonly Vector2[] LanceHitbox =
     [
         new(-3.95f, 0f), new(-3.0f, 0.28f), new(0f, 0.42f), new(0.4f, 0f),
         new(0f, -0.42f), new(-3.0f, -0.28f),
+    ];
+
+    private static readonly Vector2[] JetHitbox =
+    [
+        new(0.2f, FlameJet.HalfWidth), new(-FlameJet.Length, FlameJet.HalfWidth),
+        new(-FlameJet.Length, -FlameJet.HalfWidth), new(0.2f, -FlameJet.HalfWidth),
     ];
 
     private static readonly Vector2[] PlungeHitbox =
@@ -83,12 +89,12 @@ internal static class FlameMoveset
         {
             Name = "Forge Down Slash",
             AnimLibrary = ForgeAnimations.Effects,
-            AnimName = ForgeAnimations.Lance,
+            AnimName = ForgeAnimations.Jet,
             UseVanillaSound = VanillaCrest.WANDERER,
-            Hitbox = LanceHitbox,
+            // FlameJet changes this as the jet gets longer.
+            Hitbox = JetHitbox,
             Position = new Vector2(0f, -0.3f),
             Rotation = Quaternion.Euler(0f, 0f, 90f),
-            Scale = new Vector2(1.45f, 0.9f),
             KnockbackMult = 0.5f,
         };
 
@@ -222,8 +228,7 @@ internal static class FlameMoveset
             Enflame(moveset.AltSlash!, drift: new(5f, 1.5f), perSecond: 170f, size: 0.7f, duration: 0.18f);
             Enflame(moveset.WallSlash!, drift: new(-5f, 1.5f), perSecond: 170f, size: 0.7f, duration: 0.18f);
             Enflame(moveset.UpSlash!, drift: new(0f, 5f), perSecond: 200f, size: 0.75f, duration: 0.16f);
-            Enflame(moveset.DownSlash!, drift: new(0f, -7f), perSecond: 190f, size: 0.6f, duration: 0.16f)
-                .AttackStarting += lift.Push;
+            AddJet(moveset.DownSlash!, lift);
             Enflame(moveset.DashSlash!.Steps[0], drift: new(6f, 1f), perSecond: 200f, size: 0.65f, duration: 0.25f);
             Enflame(Plunge, drift: new(0f, 6f), perSecond: 160f, size: 0.9f, duration: 5f);
             Enflame(Eruption, drift: new(0f, 6f), perSecond: 260f, size: 1.2f, duration: 0.28f);
@@ -232,6 +237,7 @@ internal static class FlameMoveset
             PrepareSlamStep(Eruption, direction: 90f);
             moveset.ChargedSlash!.CameraShakeProfiles = [Camera.BigShakeQuick];
 
+            SlamSound.Find();
             TorchFilament.Setup(hc);
         }
         catch (Exception e)
@@ -261,7 +267,16 @@ internal static class FlameMoveset
             trail.Ignite(size);
         };
         nailAttack.EndedDamage += _ => trail.Extinguish();
+        FireImpact.AddTo(nailAttack);
         return nailAttack;
+    }
+
+    private static void AddJet(AttackBase attack, DownBlastLift lift)
+    {
+        NailAttackBase nailAttack = Enflame(
+            attack, drift: new(0f, -8f), perSecond: 170f, size: 0.6f, duration: FlameJet.TravelTime);
+        attack.GameObject!.AddComponent<FlameJet>().Setup(
+            HeroController.instance, (NailSlash)nailAttack, attack.GameObject!.GetComponent<FlameTrail>(), lift);
     }
 
     /// <param name="direction">Which way enemies are knocked, in degrees.</param>

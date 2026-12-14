@@ -42,9 +42,12 @@ internal static class TorchFilament
 
     internal static LocalisedString Description { get; } = new($"Mods.{ForgemasterCrestPlugin.Id}", "TORCH_DESC");
 
-    /// <summary>Whether a tool is Volt Filament and currently turned into Torch Filament.</summary>
+    /// <summary>
+    /// Whether a tool is Volt Filament and currently turned into Torch Filament, which it is
+    /// for as long as the crest is equipped, even if the tool itself isn't.
+    /// </summary>
     internal static bool Replaces(ToolBase? tool) =>
-        tool is ToolItem item && item == Gameplay.ZapImbuementTool && Tools.ShowTorchFilament;
+        tool is ToolItem item && item == Gameplay.ZapImbuementTool && ForgemasterCrestPlugin.Crest.IsEquipped;
 
     internal static Sprite Icon(Sprite original)
     {

@@ -15,12 +15,16 @@ internal sealed class FlameTrail : MonoBehaviour
     /// <param name="drift">Flame velocity, with positive X being forwards.</param>
     internal void Configure(Vector2[] area, Vector2 drift, float perSecond, float size, float duration)
     {
-        _area = area;
         _drift = drift;
         _perSecond = perSecond;
         _size = size;
         _duration = duration;
+        Reshape(area);
+    }
 
+    internal void Reshape(Vector2[] area)
+    {
+        _area = area;
         _min = _max = area[0];
         foreach (Vector2 point in area)
         {
