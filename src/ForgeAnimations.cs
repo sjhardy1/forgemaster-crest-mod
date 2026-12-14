@@ -16,11 +16,13 @@ internal static class ForgeAnimations
     // turn the hitbox on and off.
     internal const string Wave = "Forge Wave";
     internal const string Jet = "Forge Jet";
+    internal const string Pillar = "Forge Pillar";
     internal const string DashLance = "Forge Lance Dash";
     internal const string Plunge = "Forge Plunge";
     internal const string Shockwave = "Forge Shockwave";
 
-    // Hornet's poses during the charged attack.
+    // Hornet's poses during attacks that control her movement.
+    internal const string Backflip = "Forge Backflip";
     internal const string SlamAntic = "Forge Slam Antic";
     internal const string SlamFall = "Forge Slam Fall";
     internal const string SlamLand = "Forge Slam Land";
@@ -36,6 +38,7 @@ internal static class ForgeAnimations
             // Never seen, it just times the hitbox of FlameJet: slightly longer than the jet
             // takes to reach its full length.
             Clip(Jet, 8f / (Settings.JetTravelTime.Value + 0.047f), Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6, 6, 6), triggers: [0, 8]),
+            Clip(Pillar, 8f / (Settings.PillarTravelTime.Value + 0.047f), Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6, 6, 6), triggers: [0, 8]),
             Clip(DashLance, 23, Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6)),
             // Only one trigger, so the hitbox stays on until the slam ends the attack.
             Clip(Plunge, 24, Frames(hunter, "DashStabEffect", 0, 1, 2, 3), triggers: [0], loopStart: 1),
@@ -44,6 +47,8 @@ internal static class ForgeAnimations
         SetClips(Hornet,
             // This name overrides Hornet's default pose for down attacks.
             Clip("DownSlash", 25, Frames(wanderer, "DownSlash", 0, 1, 2, 3, 4, 5, 6)),
+            // A single turn. The vanilla one keeps spinning for as long as Hornet is in the air.
+            Clip(Backflip, 8f / Settings.BackflipTime.Value, Frames(hunter, "Sprint Backflip", 0, 1, 3, 5, 7, 9, 15, 17)),
             Clip(SlamAntic, 14, Frames(shaman, "BindCharge Air", 0, 1, 2, 3)),
             Clip(SlamFall, 18, Frames(shaman, "BindCharge Ground Land", 2, 3, 4, 5, 6), loopStart: 0),
             Clip(SlamLand, 12,

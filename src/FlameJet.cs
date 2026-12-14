@@ -13,14 +13,11 @@ namespace ForgemasterCrest;
 /// </summary>
 internal sealed class FlameJet : MonoBehaviour
 {
-    /// <summary>How long the jet takes to disappear, and how thin it is by then.</summary>
-    private const float FadeTime = 0.14f, FadedWidth = 0.3f;
+    /// <summary>How long the jet takes to disappear.</summary>
+    private const float FadeTime = 0.14f;
 
     /// <summary>How long the jet can keep hitting things after Hornet bounced off something.</summary>
     private const float HitTimeAfterBounce = 0.1f;
-
-    /// <summary>The picture is wider than the hitbox, because its edges are soft.</summary>
-    private const float PictureWidth = 1.55f;
 
     /// <summary>
     /// How much the stick has to lean to the side compared to down for a diagonal jet. This is
@@ -42,22 +39,11 @@ internal sealed class FlameJet : MonoBehaviour
     /// <summary>The same, but compared to how long the jet is.</summary>
     private const float MaxSoftStart = 0.7f;
 
-    /// <summary>The white middle would look grey where it's see-through.</summary>
-    private static readonly Color StartColour = new(1f, 0.4f, 0.08f);
-
-    /// <summary>How many pieces the soft start is made of. The rest of the jet is another one.</summary>
-    private const int SoftPieces = 8;
-
-    private const int Frames = 3;
-    private const float FramesPerSecond = 24f;
     private const int TerrainMask = 1 << 8;
 
     private static float HalfWidth => Settings.JetWidth.Value / 2f;
 
     private readonly Vector2[] _area = new Vector2[4];
-    private readonly Vector3[] _vertices = new Vector3[(SoftPieces + 2) * 2];
-    private readonly Vector2[] _uvs = new Vector2[(SoftPieces + 2) * 2];
-    private readonly Color[] _colours = new Color[(SoftPieces + 2) * 2];
     private readonly HashSet<Collider2D> _touched = [];
 
     private static FlameJet? _instance;
@@ -70,9 +56,7 @@ internal sealed class FlameJet : MonoBehaviour
     private FlameTrail _trail = null!;
     private DownBlastLift _lift = null!;
 
-    private static Material? _material;
-    private Mesh _mesh = null!;
-    private MeshRenderer _picture = null!;
+    private FlamePicture _picture = null!;
 
     private bool _burning, _extending, _bounced;
     private float _length, _speed;
@@ -104,7 +88,7 @@ internal sealed class FlameJet : MonoBehaviour
         _bounce = GetComponent<HeroDownAttack>();
         _hitbox = GetComponent<PolygonCollider2D>();
         _vanillaRenderer = GetComponent<MeshRenderer>();
-        CreatePicture();
+        _picture = new FlamePicture("Forge Jet", gameObject, hc, getStart: _ => 0f, getEnd: y => GetEnd(y));
         slash.AttackStarting += Ignite;
     }
 
@@ -146,7 +130,7 @@ internal sealed class FlameJet : MonoBehaviour
         _extending = false;
         _trail.Extinguish();
         Point();
-        _leftAt = _picture.transform.localToWorldMatrix;
+        _leftAt = _picture.Place;
     }
 
     internal static void OnBounce(HeroController hc)
@@ -322,96 +306,25 @@ internal sealed class FlameJet : MonoBehaviour
             if (_faded >= 1f)
                 _burning = false;
         }
-        _picture.enabled = _burning && _visibleTip > 0f;
-        if (_picture.enabled)
+        if (!_burning || _visibleTip <= 0f)
         {
-            Point();
-            DrawPicture();
+            _picture.Hide();
+            return;
         }
+
+        Point();
+        float soft = _leftAt == null ? SoftStart : Mathf.Lerp(SoftStartBehind, SoftStartFaded, _faded);
+        _picture.Draw(
+            HalfWidth, _tip, _length, _faded, Mathf.Min(soft, _visibleTip * MaxSoftStart), _leftAt);
     }
 
     private void OnDisable()
     {
         _burning = _extending = false;
-        if (_picture)
-            _picture.enabled = false;
+        _picture?.Hide();
     }
 
-    private void OnDestroy() => Destroy(_mesh);
-
-    private void CreatePicture()
-    {
-        if (!_material)
-            _material = new Material(Shader.Find("Sprites/Default")) { mainTexture = Art.LoadTexture("jet") };
-
-        GameObject go = new("Forge Jet") { layer = gameObject.layer };
-        go.transform.SetParent(transform, worldPositionStays: false);
-        // Behind Hornet.
-        go.transform.localPosition = new Vector3(0f, 0f, 0.01f);
-
-        _mesh = new Mesh { name = "Forge Jet" };
-        _mesh.MarkDynamic();
-        _mesh.vertices = _vertices;
-        _mesh.uv = _uvs;
-        _mesh.colors = _colours;
-        int[] triangles = new int[(SoftPieces + 1) * 6];
-        for (int piece = 0; piece <= SoftPieces; piece++)
-        {
-            int corner = piece * 2, i = piece * 6;
-            triangles[i] = corner;
-            triangles[i + 1] = triangles[i + 4] = corner + 1;
-            triangles[i + 2] = triangles[i + 3] = corner + 2;
-            triangles[i + 5] = corner + 3;
-        }
-        _mesh.triangles = triangles;
-        go.AddComponent<MeshFilter>().sharedMesh = _mesh;
-
-        _picture = go.AddComponent<MeshRenderer>();
-        _picture.sharedMaterial = _material;
-        _picture.enabled = false;
-        if (_hc.TryGetComponent(out MeshRenderer hero))
-        {
-            _picture.sortingLayerID = hero.sortingLayerID;
-            _picture.sortingOrder = hero.sortingOrder;
-        }
-    }
-
-    private void DrawPicture()
-    {
-        int tick = (int)(Time.time * FramesPerSecond);
-        float bottom = (float)(tick % Frames) / Frames, top = bottom + 1f / Frames;
-        if (tick / Frames % 2 == 1)
-            (bottom, top) = (top, bottom);
-
-        // Thins quickly at first, while it's still bright.
-        float halfWidth = HalfWidth * PictureWidth * Mathf.Lerp(FadedWidth, 1f, (1f - _faded) * (1f - _faded));
-        float alpha = 1f - _faded * _faded;
-        float soft = _leftAt == null ? SoftStart : Mathf.Lerp(SoftStartBehind, SoftStartFaded, _faded);
-        soft = Mathf.Min(soft, _visibleTip * MaxSoftStart);
-        for (int i = 0; i < _vertices.Length; i++)
-        {
-            int column = i / 2;
-            bool upper = i % 2 == 0;
-            // 0 at the very start of the jet, 1 where it has its full width.
-            float along = Mathf.Min((float)column / SoftPieces, 1f);
-            float y = halfWidth * Mathf.Sqrt(along * (2f - along)) * (upper ? 1f : -1f);
-            float end = GetEnd(y);
-            float distance = column > SoftPieces ? end : Mathf.Min(along * soft, end);
-
-            _vertices[i] = new Vector3(-distance, y);
-            if (_leftAt is { } place)
-                _vertices[i] = _picture.transform.InverseTransformPoint(place.MultiplyPoint3x4(_vertices[i]));
-            Color colour = Color.Lerp(StartColour, Color.white, along);
-            colour.a = alpha * Mathf.SmoothStep(0f, 1f, along);
-            _colours[i] = colour;
-            // The flames move along with the tip, so they visibly stream out of Hornet.
-            _uvs[i] = new Vector2(1f - (_tip - distance) / _length, upper ? top : bottom);
-        }
-        _mesh.vertices = _vertices;
-        _mesh.uv = _uvs;
-        _mesh.colors = _colours;
-        _mesh.RecalculateBounds();
-    }
+    private void OnDestroy() => _picture?.Destroy();
 }
 
 [HarmonyPatch(typeof(HeroDownAttack), nameof(HeroDownAttack.OnTriggerEnter2D))]

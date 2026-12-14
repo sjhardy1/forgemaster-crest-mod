@@ -11,6 +11,8 @@ Requires version 1.1 or newer of the game.
   - **Down:** a jet of flame that pushes Hornet upwards for as long as it keeps shooting out.
     Hold left or right as well to aim it diagonally, which pushes her back too.
   - **Dash:** a flaming lance. Hornet bounces off enemies it hits.
+    Hold up as well to flip away backwards instead, while a pillar of flame erupts in front
+    of her.
   - **Charged:** a slam into the ground that erupts in flames. Enemies can't hurt Hornet
     during the dive.
 - **Bind:** instead of healing straight away, Hornet is shielded for 9 seconds and recovers a

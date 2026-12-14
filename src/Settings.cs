@@ -11,7 +11,7 @@ namespace ForgemasterCrest;
 internal static class Settings
 {
     private const string Needle = "Needle", Side = "Side Slash", Up = "Up Slash", Down = "Down Slash",
-        Dash = "Dash Slash", Slam = "Forge Slam", Bind = "Bind", ToolsSection = "Tools", Other = "Other";
+        Dash = "Dash Slash", Pillar = "Flame Pillar", Slam = "Forge Slam", Bind = "Bind", ToolsSection = "Tools", Other = "Other";
 
     private static ConfigFile _file = null!;
 
@@ -36,6 +36,15 @@ internal static class Settings
 
     internal static ConfigEntry<float> DashDamage = null!;
     internal static ConfigEntry<float> DashSize = null!;
+
+    internal static ConfigEntry<float> PillarDamage = null!;
+    internal static ConfigEntry<float> PillarHeight = null!;
+    internal static ConfigEntry<float> PillarWidth = null!;
+    internal static ConfigEntry<float> PillarDistance = null!;
+    internal static ConfigEntry<float> PillarTravelTime = null!;
+    internal static ConfigEntry<float> BackflipHeight = null!;
+    internal static ConfigEntry<float> BackflipDistance = null!;
+    internal static ConfigEntry<float> BackflipTime = null!;
 
     internal static ConfigEntry<float> SlamDiveDamage = null!;
     internal static ConfigEntry<float> SlamEruptionDamage = null!;
@@ -105,6 +114,21 @@ internal static class Settings
 
         DashDamage = Damage(Dash, "Damage", 1f);
         DashSize = Size(Dash, "Size", "the lance");
+
+        PillarDamage = Damage(Pillar, "Damage", 1f);
+        PillarHeight = Number(Pillar, "Height", 11.6f, 1f, 30f,
+            "How tall the pillar of flame gets. The down attack's jet is 8.7 long.");
+        PillarWidth = Number(Pillar, "Width", 1.95f, 0.2f, 8f,
+            "How wide the pillar of flame is. The down attack's jet is 1.1 wide.");
+        PillarDistance = Number(Pillar, "Distance", 3.5f, 0f, 10f,
+            "How far in front of Hornet the pillar is, from where she starts the backflip.");
+        PillarTravelTime = Number(Pillar, "TravelTime", 0.28f, 0.05f, 1f,
+            "Seconds until the pillar reaches its full height.");
+        BackflipHeight = Number(Pillar, "BackflipHeight", 1.8f, 0f, 8f,
+            "How high Hornet jumps. She's about 2.5 units tall.");
+        BackflipDistance = Number(Pillar, "BackflipDistance", 5f, 0f, 20f, "How far back Hornet jumps.");
+        BackflipTime = Number(Pillar, "BackflipTime", 0.42f, 0.1f, 2f,
+            "Seconds until Hornet is back at the height where she started, and can move again.");
 
         SlamDiveDamage = Damage(Slam, "DiveDamage", 0.8f);
         SlamEruptionDamage = Damage(Slam, "EruptionDamage", 2.5f);

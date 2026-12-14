@@ -64,6 +64,18 @@ internal static class FlameMoveset
 
     internal static ChargedAttack.Step Eruption { get; private set; } = null!;
 
+    /// <summary>Not part of the crest's regular moveset: PillarBackflip starts it.</summary>
+    internal static Attack Pillar { get; } = new()
+    {
+        Name = "Forge Pillar",
+        AnimLibrary = ForgeAnimations.Effects,
+        AnimName = ForgeAnimations.Pillar,
+        UseVanillaSound = VanillaCrest.WANDERER,
+        Hitbox = JetHitbox,
+        TinkerHitbox = NoTinkerHitbox,
+        KnockbackMult = 0.5f,
+    };
+
     internal static void Setup(CrestData crest)
     {
         MovesetData moveset = crest.Moveset;
@@ -188,6 +200,8 @@ internal static class FlameMoveset
         lance.DamageMult = Settings.DashDamage.Value;
         lance.Scale = DashScale * Settings.DashSize.Value;
 
+        Pillar.DamageMult = Settings.PillarDamage.Value;
+
         Plunge.DamageMult = Settings.SlamDiveDamage.Value;
         Eruption.DamageMult = Settings.SlamEruptionDamage.Value;
         Eruption.Scale = EruptionScale * Settings.SlamEruptionSize.Value;
@@ -257,6 +271,7 @@ internal static class FlameMoveset
             Enflame(moveset.UpSlash!, drift: new(0f, 5f), perSecond: 200f, size: 0.75f, duration: 0.16f);
             AddJet(moveset.DownSlash!, lift);
             Enflame(moveset.DashSlash!.Steps[0], drift: new(6f, 1f), perSecond: 200f, size: 0.65f, duration: 0.25f);
+            AddPillar(hc, moveset.DownSlash!.GameObject!.transform.parent);
             Enflame(Plunge, drift: new(0f, 6f), perSecond: 160f, size: 0.9f, duration: 5f);
             Enflame(Eruption, drift: new(0f, 6f), perSecond: 260f, size: 1.2f, duration: 0.28f);
 
@@ -309,6 +324,25 @@ internal static class FlameMoveset
             attack, drift: default, perSecond: 170f, size: 0.6f, duration: Settings.JetTravelTime.Value);
         attack.GameObject!.AddComponent<FlameJet>().Setup(
             HeroController.instance, slash, attack.GameObject!.GetComponent<FlameTrail>(), lift);
+    }
+
+    private static void AddPillar(HeroController hc, Transform parent)
+    {
+        // Everything has to be set up before the attack's components wake up.
+        GameObject holder = new("Forge Pillar Holder");
+        holder.SetActive(false);
+        holder.transform.SetParent(parent, worldPositionStays: false);
+        GameObject pillar = Pillar.CreateGameObject(holder, hc);
+
+        NailSlash slash = pillar.GetComponent<NailSlash>();
+        // Recoiling off enemies would interrupt the backflip.
+        slash.dontAddRecoiler = true;
+        slash.EnemyDamager.direction = 90f;
+        slash.AttackStarting += slash.EnemyDamager.EndDamage;
+        pillar.GetComponent<AudioSource>().pitch = 0.8f;
+        Enflame(Pillar, drift: default, perSecond: 240f, size: 0.8f, duration: Settings.PillarTravelTime.Value);
+        pillar.AddComponent<FlamePillar>().Setup(hc, slash, pillar.GetComponent<FlameTrail>());
+        holder.SetActive(true);
     }
 
     /// <param name="direction">Which way enemies are knocked, in degrees.</param>
