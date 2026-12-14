@@ -30,9 +30,15 @@ Some tools work differently on this crest:
 
 ## Finding the crest
 
-The crest is bound at the altar in the Chapel of the Forgemaster, a new room in the Deep Docks.
-Its door is in the lower part of the area, off the tall shaft that the sauna also connects to,
-in the alcove on the left where there used to be barrels.
+The crest is bound at the altar in the Chapel of the Forgemaster, which is past an arena that
+has to be cleared first. The way in is in the Deep Docks, in the dead end down and to the right
+of the Flintslate. Once the crest has been taken, the doors shut for good, and Hornet respawns in
+front of them until she rests at a bench.
+
+Anything lost by dying in the chapel can be picked up outside of its doors.
+
+Rest at a bench before removing the mod if the crest was the last thing you got. The game would
+otherwise put Hornet back where it begins, since it doesn't know that respawn point.
 
 Three more Memory Lockets are for sale, so there are enough to open all of its slots:
 
@@ -44,7 +50,8 @@ Three more Memory Lockets are for sale, so there are enough to open all of its s
 
 If your save file already has the crest from an earlier version and you'd like to find it
 properly, turn on `LockCrestOnNextLoad` in the mod's config file. It locks the crest again the
-next time a save file is loaded, gives back the lockets that were used on it, and turns itself off.
+next time a save file is loaded, reopens the chapel, gives back the lockets that were used on it,
+and turns itself off.
 
 ## Building
 

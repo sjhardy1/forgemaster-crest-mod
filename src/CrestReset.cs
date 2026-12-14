@@ -37,6 +37,7 @@ internal static class CrestReset
 
     private static void Run()
     {
+        Chapel.ForgetProgress();
         PlayerData save = PlayerData.instance;
         ToolCrestsData.Data crest = save.ToolEquips.GetData(ForgemasterCrestPlugin.CrestName);
         if (!crest.IsUnlocked)

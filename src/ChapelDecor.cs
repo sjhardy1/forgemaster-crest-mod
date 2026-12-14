@@ -6,14 +6,14 @@ using UnityEngine.SceneManagement;
 namespace ForgemasterCrest;
 
 /// <summary>
-/// The scenery added to the Chapel of the Forgemaster and around its door. It's all made from
-/// sprites that the room has somewhere already, other than the ones of the crest itself.
+/// The scenery added to the Chapel of the Forgemaster and around its doors. It's all made from
+/// sprites that the room has somewhere already.
 /// </summary>
 internal static class ChapelDecor
 {
-    /// <param name="sprite">The name of a sprite used in the room, or of an image in Assets/.</param>
+    /// <param name="sprite">The name of a sprite used in the room, or "solid" for a 1x1 square.</param>
     /// <param name="z">Hornet is at 0. Higher is further back.</param>
-    private readonly struct Piece(
+    internal readonly struct Piece(
         string sprite, float x, float y, float z, float scaleX, float scaleY, float angle, string colour)
     {
         internal readonly string Sprite = sprite;
@@ -23,16 +23,13 @@ internal static class ChapelDecor
         internal readonly string Colour = colour;
     }
 
-    private const string Emblem = "crest_line";
-    private const string EmblemGlow = "crest_glow";
+    private const string Solid = "solid";
 
-    /// <summary>The floor is at y = 29, and the middle of the room at x = 17.5.</summary>
-    private static readonly Piece[] Room =
+    /// <summary>The room with the altar. The floor is at y = 29, and the middle at x = 17.5.</summary>
+    internal static readonly Piece[] Room =
     [
-        // The crest's emblem, lit from below.
-        new("light_effect_v02", 17.5f, 35.6f, 2.6f, 3.4f, 3.0f, 0f, "#FF5A1466"),
-        new("crest_glow", 17.5f, 35.9f, 2.5f, 1.0f, 1.0f, 0f, "#FF6A1EB0"),
-        new("crest_line", 17.5f, 35.9f, 2.4f, 1.0f, 1.0f, 0f, "#FFB45AFF"),
+        // Light behind the altar.
+        new("light_effect_v02", 17.5f, 33.6f, 2.6f, 3.4f, 2.4f, 0f, "#FF5A1450"),
 
         // What the altar stands in front of.
         new("sauna_pipe_0000_1", 17.5f, 30.3f, 1.2f, 1.25f, 0.9f, 0f, "#FFFFFFFF"),
@@ -46,23 +43,42 @@ internal static class ChapelDecor
         new("light_effect_v02", 23.6f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
     ];
 
-    /// <summary>The floor is at y = 39, and the doorway at x = <see cref="Chapel.DoorX"/>.</summary>
-    private static readonly Piece[] Door =
+    /// <summary>The way into the chapel. From here on, (0, 0) is the floor in the middle of the doorway.</summary>
+    internal static readonly Piece[] Entrance =
     [
-        new("msk_generic", 8.6f, 41.0f, 0.9f, 1.15f, 2.2f, 0f, "#000000FF"),
-        new("light_effect_v02", 8.6f, 40.6f, 0.85f, 0.9f, 1.1f, 0f, "#FF5A14A0"),
-        new("dock_pipe__0012_window_small", 8.6f, 41.4f, 0.8f, 0.8f, 0.66f, 0f, "#FFFFFFFF"),
-        new("dock_pipe__0024_1", 6.9f, 41.2f, 0.7f, 0.6f, 0.66f, 0f, "#FFFFFFFF"),
-        new("dock_pipe__0024_1", 10.3f, 41.2f, 0.7f, -0.6f, 0.66f, 0f, "#FFFFFFFF"),
-        new("crest_glow", 8.6f, 44.2f, 0.65f, 0.26f, 0.26f, 0f, "#FF6A1EB0"),
-        new("crest_line", 8.6f, 44.2f, 0.6f, 0.26f, 0.26f, 0f, "#FFB45AFF"),
+        new("solid", 0f, 2.15f, 0.9f, 2.3f, 4.3f, 0f, "#050304FF"),
+        new("dock_pipe__0012_window_small", 0f, 2.4f, 0.8f, 0.8f, 0.66f, 0f, "#FFFFFFFF"),
+        new("dock_pipe__0024_1", -1.7f, 2.2f, 0.7f, 0.6f, 0.66f, 0f, "#FFFFFFFF"),
+        new("dock_pipe__0024_1", 1.7f, 2.2f, 0.7f, -0.6f, 0.66f, 0f, "#FFFFFFFF"),
     ];
 
-    internal static void AddToRoom(Scene scene) => Add(scene, Room);
+    /// <summary>Only there while the entrance is open.</summary>
+    internal static readonly Piece[] EntranceLight =
+    [
+        new("light_effect_v02", 0f, 1.6f, 0.87f, 0.9f, 1.1f, 0f, "#FF5A14A0"),
+    ];
 
-    internal static void AddToDoor(Scene scene) => Add(scene, Door);
+    /// <summary>One half of the double doors. <see cref="ChapelGate"/> moves them sideways.</summary>
+    internal static readonly Piece LeftDoor =
+        new("dock_pipe_back_door", -0.48f, 2.15f, 0.84f, 1.4f, 0.91f, 0f, "#FFFFFFFF");
 
-    private static void Add(Scene scene, Piece[] pieces)
+    internal static readonly Piece RightDoor =
+        new("dock_pipe_back_door", 0.48f, 2.15f, 0.84f, -1.4f, 0.91f, 0f, "#FFFFFFFF");
+
+    /// <summary>The way from the arena to the altar.</summary>
+    internal static readonly Piece[] InnerDoor =
+    [
+        new("solid", 0f, 2.1f, 0.9f, 3.0f, 4.2f, 0f, "#050304FF"),
+        new("light_effect_v02", 0f, 1.6f, 0.87f, 0.9f, 1.1f, 0f, "#FF5A14A0"),
+        new("SC_0046_sc_door_smaller", -1.75f, 2.35f, 0.8f, 0.72f, 0.72f, 0f, "#FFFFFFFF"),
+        new("SC_0046_sc_door_smaller", 1.75f, 2.35f, 0.8f, -0.72f, 0.72f, 0f, "#FFFFFFFF"),
+        new("brass__0029_dock_arch_top_01", 0f, 4.8f, 0.7f, 0.45f, 0.45f, 0f, "#FFFFFFFF"),
+    ];
+
+    private static Sprite? _solid;
+
+    /// <summary>Adds scenery to a room, with positions relative to the origin.</summary>
+    internal static SpriteRenderer[] Add(Scene scene, Vector2 origin, params Piece[] pieces)
     {
         Dictionary<string, SpriteRenderer> sources = [];
         foreach (SpriteRenderer renderer in scene.GetRootGameObjects()
@@ -75,10 +91,12 @@ internal static class ChapelDecor
 
         GameObject parent = new("Chapel of the Forgemaster Decor");
         SceneManager.MoveGameObjectToScene(parent, scene);
+        parent.transform.position = origin;
+        List<SpriteRenderer> added = [];
         foreach (Piece piece in pieces)
         {
-            bool isCrest = piece.Sprite is Emblem or EmblemGlow;
-            if (!sources.TryGetValue(isCrest ? "light_effect_v02" : piece.Sprite, out SpriteRenderer source))
+            bool isSolid = piece.Sprite == Solid;
+            if (!sources.TryGetValue(isSolid ? "black_fader_moon" : piece.Sprite, out SpriteRenderer source))
             {
                 ForgemasterCrestPlugin.Log.LogWarning($"{scene.name} doesn't have the sprite {piece.Sprite}.");
                 continue;
@@ -88,24 +106,24 @@ internal static class ChapelDecor
             decor.transform.SetParent(parent.transform, worldPositionStays: false);
             decor.transform.SetLocalPositionAndRotation(piece.Position, Quaternion.Euler(0f, 0f, piece.Angle));
             decor.transform.localScale = piece.Scale;
-            SpriteRenderer added = decor.AddComponent<SpriteRenderer>();
-            added.sprite = isCrest ? Sprites.Get(piece.Sprite) : source.sprite;
-            added.sharedMaterial = source.sharedMaterial;
+            SpriteRenderer renderer = decor.AddComponent<SpriteRenderer>();
+            renderer.sprite = isSolid ? GetSolid() : source.sprite;
+            renderer.sharedMaterial = source.sharedMaterial;
             if (ColorUtility.TryParseHtmlString(piece.Colour, out Color colour))
-                added.color = colour;
+                renderer.color = colour;
+            added.Add(renderer);
         }
+        return [.. added];
     }
 
-    /// <summary>The crest's sprites, shared with the inventory's once loaded.</summary>
-    private static class Sprites
+    private static Sprite GetSolid()
     {
-        private static readonly Dictionary<string, Sprite> Loaded = [];
-
-        internal static Sprite Get(string name)
+        if (!_solid)
         {
-            if (!Loaded.TryGetValue(name, out Sprite sprite) || !sprite)
-                Loaded[name] = sprite = Art.LoadSprite(name, 100);
-            return sprite;
+            Texture2D white = Texture2D.whiteTexture;
+            _solid = Sprite.Create(
+                white, new Rect(0, 0, white.width, white.height), new Vector2(0.5f, 0.5f), white.width);
         }
+        return _solid!;
     }
 }

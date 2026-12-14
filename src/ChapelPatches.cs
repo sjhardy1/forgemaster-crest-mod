@@ -16,9 +16,9 @@ internal static class ChapelPatches
     [HarmonyPrefix]
     private static bool GetBaseSceneName(string fullSceneName, ref string __result)
     {
-        if (!Chapel.IsActive || fullSceneName != Chapel.TemplateScene)
+        if (Chapel.Current is not { } room || fullSceneName != room.Template)
             return true;
-        __result = Chapel.SceneName;
+        __result = room.Name;
         return false;
     }
 
@@ -27,9 +27,17 @@ internal static class ChapelPatches
     [HarmonyPrefix]
     private static void RefreshTilemapInfo(ref string targetScene)
     {
-        if (targetScene == Chapel.SceneName)
-            targetScene = Chapel.TemplateScene;
+        if (Chapel.Find(targetScene) is { } room)
+            targetScene = room.Template;
     }
+
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.GetRespawnInfo))]
+    [HarmonyPrefix]
+    private static void GetRespawnInfo() => Chapel.RegisterRespawnPoint();
+
+    [HarmonyPatch(typeof(GameMap), nameof(GameMap.PositionCompassAndCorpse))]
+    [HarmonyPrefix]
+    private static void PositionCompassAndCorpse() => Chapel.SendCocoonOutside();
 }
 
 /// <summary>The map shows Hornet at the chapel's door while she's inside.</summary>
@@ -47,7 +55,7 @@ internal static class ChapelMapPatch
     [HarmonyPrefix]
     private static void Prefix(ref string __0)
     {
-        if (__0 == Chapel.SceneName)
+        if (Chapel.Find(__0) != null)
             __0 = Chapel.EntranceScene;
     }
 }

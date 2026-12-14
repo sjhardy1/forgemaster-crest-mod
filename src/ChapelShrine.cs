@@ -35,6 +35,8 @@ internal static class ChapelShrine
 
     internal static bool IsNeeded => ForgemasterCrestPlugin.Crest.ToolCrest is { } crest && crest && !crest.IsUnlocked;
 
+    internal static bool IsCrestTaken => ForgemasterCrestPlugin.Crest.ToolCrest is { } crest && crest && crest.IsUnlocked;
+
     internal static bool IsLoaded => _shrine;
 
     /// <summary>Logs and gives up on failure. The chapel is still usable, just without its altar.</summary>
@@ -75,6 +77,14 @@ internal static class ChapelShrine
         _shrine = Chapel.InScene<Transform>(scene).FirstOrDefault(t => t.name == ShrineName)?.gameObject;
         if (_shrine)
         {
+            // It tries to move these out of itself while it's being turned on, which isn't
+            // possible. The marker is for waking up inside of the chapel.
+            foreach (string unused in (string[])["Active After Crest Get", "Death Respawn Marker"])
+            {
+                if (_shrine!.transform.Find(unused) is { } child && child)
+                    Object.DestroyImmediate(child.gameObject);
+            }
+
             _shrine!.SetActive(false);
             _shrine.transform.SetParent(null);
             Object.DontDestroyOnLoad(_shrine);
@@ -133,6 +143,10 @@ internal static class ChapelShrine
                 ReplaceRune(renderer);
         }
 
+        // The body of who had the crest before. The sequence still animates it, so it can't be removed.
+        if (shrine.transform.Find("Crest Figure") is { } body && body)
+            body.GetComponent<MeshRenderer>().enabled = false;
+
         PlayMakerFSM fsm = shrine.GetComponents<PlayMakerFSM>().First(fsm => fsm.FsmName == "Control");
 
         FsmState setCrest = fsm.MustGetState("Reaper");
@@ -145,8 +159,7 @@ internal static class ChapelShrine
             throw new InvalidOperationException("The end of its sequence isn't where it's expected.");
         fsm.MustGetState("Take Control").RemoveActionsOfType<SetPlayerDataVariable>();
 
-        // Saves can't refer to this room, or they'd send Hornet to the start of the game if the
-        // mod was removed.
+        // The doors are going to shut for good, so she has to wake up on the other side of them.
         fsm.MustGetState("Set Return").RemoveActionsOfType<SetDeathRespawnMarker>();
 
         // Hornet reappears where she is, which would've been the middle.
@@ -154,6 +167,7 @@ internal static class ChapelShrine
         {
             Transform hero = HeroController.instance.transform;
             hero.position = new Vector3(shrine.transform.position.x, hero.position.y, hero.position.z);
+            Chapel.RespawnOutside();
         });
 
         // This is what the autosave would be called.

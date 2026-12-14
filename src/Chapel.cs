@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TeamCherry.Localization;
+using TeamCherry.SharedUtils;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
@@ -15,40 +16,68 @@ using Object = UnityEngine.Object;
 namespace ForgemasterCrest;
 
 /// <summary>
-/// The Chapel of the Forgemaster, where the crest is found. It's a second copy of the sauna in
-/// the Deep Docks, cleared out and redecorated. The game treats it as a room of its own, called
-/// <see cref="SceneName"/>, so nothing that happens in it affects the sauna.
+/// The Chapel of the Forgemaster, where the crest is found. It has two rooms that are copies of
+/// others in the Deep Docks: an arena, and after it a cleared out sauna with the altar. The game
+/// treats them as rooms of their own, so nothing that happens in them affects the originals.
 /// </summary>
 internal static class Chapel
 {
-    internal const string SceneName = "Dock_Forgemaster";
+    /// <param name="name">What the game and save files know it as.</param>
+    /// <param name="template">The room that it's a copy of.</param>
+    internal sealed class Room(string name, string template)
+    {
+        internal readonly string Name = name;
+        internal readonly string Template = template;
+    }
 
-    /// <summary>The sauna.</summary>
-    internal const string TemplateScene = "Dock_10";
+    private static readonly Room Arena = new("Dock_Forgemaster_Arena", "Dock_08");
+    private static readonly Room Altar = new("Dock_Forgemaster", "Dock_10");
 
-    /// <summary>The shaft in the lower Deep Docks that the chapel's door is in.</summary>
-    internal const string EntranceScene = "Dock_15";
+    /// <summary>The big room east of the Forge Daughter that the chapel's door is in.</summary>
+    internal const string EntranceScene = "Dock_02";
 
-    /// <summary>The game looks for directions like "left" in this, so it can't contain any.</summary>
-    private const string DoorName = "door_forgemaster";
+    /// <summary>Where Hornet wakes up after having taken the crest.</summary>
+    internal const string RespawnMarkerName = "Death Respawn Marker Forgemaster";
 
-    private const string ExitName = "left1";
+    // The game looks for directions like "left" in these, so they can't contain any.
+    private const string EntranceDoor = "door_forgemaster";
+    private const string AltarDoor = "door_forgemaster_shrine";
 
-    private const float DoorX = 8.6f;
-    private const float DoorFloorY = 39f;
+    private const string ArenaExit = "left2";
+    private const string AltarExit = "left1";
+
+    /// <summary>The floor in the middle of the doorways.</summary>
+    private static readonly Vector2 EntrancePosition = new(105.4f, 50f);
+    private static readonly Vector2 AltarDoorPosition = new(50f, 18f);
+
+    private static readonly Vector2 RespawnPosition = new(100.5f, 51.2f);
+
+    /// <summary>
+    /// Where Hornet's cocoon goes if she dies inside, since the way back in might be shut and the
+    /// game wouldn't find these rooms.
+    /// </summary>
+    private static readonly Vector2 CocoonPosition = new(99f, 52f);
+    private static readonly Vector2 EntranceSceneSize = new(125f, 101f);
 
     private const int InteractLayer = 13;
     private const int HazardRespawnLayer = 2;
 
-    /// <summary>The barrels that were where the door is.</summary>
-    private static readonly HashSet<string> DoorClutter =
+    /// <summary>What was where the entrance is.</summary>
+    private static readonly HashSet<string> EntranceClutter =
     [
-        "brk_barrel_03", "brk_barrel_04", "barrel_stacks_0001_2",
-        "Hornet_Core__0049_barrel_hornet_01", "Hornet_Core__0049_barrel_hornet_01 (1)",
+        "brk_barrel_04 (12)", "barrel_stacks_squat (24)", "Dock_Shelf_short",
+        "Song Shrine Pillow Set (6)", "Song Shrine Small Pillow Set (10)",
     ];
 
+    /// <summary>They only show up once the crest has been taken.</summary>
+    private static readonly HashSet<string> EntranceEnemies = ["Dock Bomber", "Shield Dockworker (1)"];
+
+    /// <summary>The mask shard and its shelf, where the door is, and the lever that opens the way on.</summary>
+    private static readonly HashSet<string> ArenaClutter =
+        ["Heart Piece", "Dock_Shelf_short", "Song_lever_side", "barrel_stacks_squat (56)"];
+
     /// <summary>Everything that makes it a sauna, and its second exit.</summary>
-    private static readonly HashSet<string> RoomClutter =
+    private static readonly HashSet<string> AltarClutter =
     [
         "RestBench", "Forge_Friend", "Sauna Control", "waterways_particles", "Fog_BG (3)", "steam_haze",
         "right1", "dock_pressure_plate", "dock_pressure_plate (1)", "dock_pressure_plate_lock",
@@ -56,15 +85,21 @@ internal static class Chapel
         "fg_pipes_0000_1", "fg_pipes_0001_1", "fg_pipes_0001_1 (1)",
     ];
 
-    private static readonly string[] RoomClutterPrefixes = ["Water Drip", "Wet"];
+    private static readonly string[] AltarClutterPrefixes = ["Water Drip", "Wet"];
 
     private static bool _waitingForShrine;
 
     /// <summary>So that failing to load it doesn't keep the chapel from loading.</summary>
     private static bool _triedShrine;
 
-    /// <summary>Whether the room that looks like the sauna to the game is really the chapel.</summary>
-    internal static bool IsActive { get; private set; }
+    /// <summary>The room of the chapel that Hornet is in, if any.</summary>
+    internal static Room? Current { get; private set; }
+
+    /// <summary>For finding the crest again, which includes having to fight for it.</summary>
+    internal static void ForgetProgress() => SceneData.instance.PersistentBools.scenes.Remove(Arena.Name);
+
+    internal static Room? Find(string? sceneName) =>
+        sceneName == Arena.Name ? Arena : sceneName == Altar.Name ? Altar : null;
 
     internal static void Init()
     {
@@ -81,10 +116,10 @@ internal static class Chapel
         if (info.IsFirstLevelForPlayer)
             CrestReset.RunIfRequested();
 
-        if (info.SceneName != SceneName)
+        if (Find(info.SceneName) is not { } room)
             return true;
 
-        if (ChapelShrine.IsNeeded && !ChapelShrine.IsLoaded && !_triedShrine)
+        if (room == Altar && ChapelShrine.IsNeeded && !ChapelShrine.IsLoaded && !_triedShrine)
         {
             // The door has faded the screen to black by now, so the wait isn't visible.
             if (!_waitingForShrine)
@@ -93,7 +128,7 @@ internal static class Chapel
         }
 
         _triedShrine = false;
-        info.SceneResourceLocation = FindScene(TemplateScene);
+        info.SceneResourceLocation = FindScene(room.Template);
         return true;
     }
 
@@ -109,10 +144,10 @@ internal static class Chapel
     private static void OnNextSceneWillActivate()
     {
         GameManager gm = GameManager.instance;
-        bool isNext = gm.LastSceneLoad?.TargetSceneName == SceneName;
-        if (isNext == IsActive)
+        Room? next = Find(gm.LastSceneLoad?.TargetSceneName);
+        if (next == Current)
             return;
-        IsActive = isNext;
+        Current = next;
 
         // It only looks at a room's name again if it changed, which it hasn't between these two.
         gm.rawSceneName = null;
@@ -134,8 +169,8 @@ internal static class Chapel
         try
         {
             if (scene.name == EntranceScene)
-                AddDoor(scene);
-            else if (scene.name == TemplateScene && IsActive)
+                SetUpEntrance(scene);
+            else if (Current != null && scene.name == Current.Template)
                 SetUpRoom(scene);
         }
         catch (Exception e)
@@ -146,23 +181,60 @@ internal static class Chapel
 
     private static void OnSceneUnloaded(Scene scene)
     {
-        if (scene.name == TemplateScene && !IsActive)
+        if (scene.name == Altar.Template && Current != Altar)
             ChapelShrine.Release();
     }
 
-    private static void AddDoor(Scene scene)
+    private static void SetUpEntrance(Scene scene)
     {
-        foreach (GameObject clutter in FindAll(scene, t =>
-                     DoorClutter.Contains(t.name) && Mathf.Abs(t.position.x - DoorX) < 3f
-                     && Mathf.Abs(t.position.y - DoorFloorY) < 5f))
-            Object.DestroyImmediate(clutter);
+        Remove(scene, t => EntranceClutter.Contains(t.name)
+            && Mathf.Abs(t.position.x - EntrancePosition.x) < 4f
+            && t.position.y - EntrancePosition.y is > -2f and < 6f);
 
-        ChapelDecor.AddToDoor(scene);
+        GameObject respawn = new(RespawnMarkerName);
+        respawn.SetActive(false);
+        SceneManager.MoveGameObjectToScene(respawn, scene);
+        respawn.transform.position = RespawnPosition;
+        RespawnMarker marker = respawn.AddComponent<RespawnMarker>();
+        marker.customFadeDuration ??= new OverrideFloat();
+        marker.overrideMapZone ??= new OverrideMapZone();
+        respawn.SetActive(true);
 
-        GameObject door = new(DoorName) { layer = InteractLayer };
+        bool isShut = ChapelShrine.IsCrestTaken;
+        bool isLeaving = GameManager.instance.LastSceneLoad?.SceneLoadInfo is { } load
+            && load.SceneName == EntranceScene && load.EntryGateName == EntranceDoor;
+
+        // Not yet either when she's just coming out with the crest, or they'd be in her face.
+        if (!isShut || isLeaving)
+            Remove(scene, t => EntranceEnemies.Contains(t.name));
+
+        SpriteRenderer[] doorway = ChapelDecor.Add(scene, EntrancePosition, ChapelDecor.Entrance);
+        SpriteRenderer[] light = !isShut || isLeaving
+            ? ChapelDecor.Add(scene, EntrancePosition, ChapelDecor.EntranceLight)
+            : [];
+        if (!isShut || isLeaving)
+            AddDoor(scene, EntranceDoor, EntrancePosition, Arena, ArenaExit, isInactive: isShut);
+        if (!isShut)
+            return;
+
+        SpriteRenderer[] doors =
+            ChapelDecor.Add(scene, EntrancePosition, ChapelDecor.LeftDoor, ChapelDecor.RightDoor);
+        if (doors.Length < 2 || doorway.Length == 0)
+            return;
+        ChapelGate gate = doors[0].transform.parent.gameObject.AddComponent<ChapelGate>();
+        gate.Init(doors[0].transform, doors[1].transform, light);
+        if (isLeaving)
+            gate.CloseBehindHero();
+    }
+
+    /// <param name="isInactive">For when it can only be come out of.</param>
+    private static void AddDoor(
+        Scene scene, string name, Vector2 floor, Room target, string entryPoint, bool isInactive = false)
+    {
+        GameObject door = new(name) { layer = InteractLayer };
         door.SetActive(false);
         SceneManager.MoveGameObjectToScene(door, scene);
-        door.transform.position = new Vector3(DoorX, DoorFloorY + 0.7f, 0.2f);
+        door.transform.position = new Vector3(floor.x, floor.y + 0.7f, 0.2f);
 
         BoxCollider2D trigger = door.AddComponent<BoxCollider2D>();
         trigger.isTrigger = true;
@@ -179,9 +251,10 @@ internal static class Chapel
 
         TransitionPoint transition = door.AddComponent<TransitionPoint>();
         transition.isADoor = true;
-        transition.alwaysEnterRight = true;
-        transition.targetScene = SceneName;
-        transition.entryPoint = ExitName;
+        transition.isInactive = isInactive;
+        transition.alwaysEnterLeft = true;
+        transition.targetScene = target.Name;
+        transition.entryPoint = entryPoint;
         transition.skipSceneMapCheck = true;
         transition.respawnMarker = respawn.AddComponent<HazardRespawnMarker>();
         transition.PromptMarker = prompt.transform;
@@ -193,11 +266,31 @@ internal static class Chapel
 
     private static void SetUpRoom(Scene scene)
     {
-        foreach (GameObject clutter in FindAll(scene, t =>
-                     RoomClutter.Contains(t.name)
-                     || RoomClutterPrefixes.Any(prefix => t.name.StartsWith(prefix, StringComparison.Ordinal))
-                     || IsTowel(t)))
-            Object.DestroyImmediate(clutter);
+        if (Current == Arena)
+            SetUpArena(scene);
+        else
+            SetUpAltar(scene);
+    }
+
+    private static void SetUpArena(Scene scene)
+    {
+        Remove(scene, t => ArenaClutter.Contains(t.name));
+
+        // The Deep Docks' own title.
+        foreach (AreaTitleController title in InScene<AreaTitleController>(scene))
+            Object.DestroyImmediate(title.gameObject);
+
+        Connect(scene, ArenaExit, EntranceScene, EntranceDoor);
+        ChapelDecor.Add(scene, AltarDoorPosition, ChapelDecor.InnerDoor);
+        AddDoor(scene, AltarDoor, AltarDoorPosition, Altar, AltarExit);
+        AddAreaTitle(scene);
+    }
+
+    private static void SetUpAltar(Scene scene)
+    {
+        Remove(scene, t => AltarClutter.Contains(t.name)
+            || AltarClutterPrefixes.Any(prefix => t.name.StartsWith(prefix, StringComparison.Ordinal))
+            || IsTowel(t));
 
         // The door on the right stays shut.
         foreach (TempGate gate in InScene<TempGate>(scene))
@@ -210,17 +303,43 @@ internal static class Chapel
         foreach (EnviroRegion region in InScene<EnviroRegion>(scene))
             Object.DestroyImmediate(region);
 
-        TransitionPoint? exit = InScene<TransitionPoint>(scene).FirstOrDefault(point => point.name == ExitName);
-        if (exit)
-        {
-            exit!.targetScene = EntranceScene;
-            exit.entryPoint = DoorName;
-            exit.skipSceneMapCheck = true;
-        }
-
-        ChapelDecor.AddToRoom(scene);
+        Connect(scene, AltarExit, Arena.Name, AltarDoor);
+        ChapelDecor.Add(scene, Vector2.zero, ChapelDecor.Room);
         ChapelShrine.Place(scene);
-        AddAreaTitle(scene);
+    }
+
+    private static void Connect(Scene scene, string exitName, string targetScene, string entryPoint)
+    {
+        TransitionPoint? exit = InScene<TransitionPoint>(scene).FirstOrDefault(point => point.name == exitName);
+        if (!exit)
+            return;
+        exit!.targetScene = targetScene;
+        exit.entryPoint = entryPoint;
+        exit.skipSceneMapCheck = true;
+    }
+
+    /// <summary>Runs right after the game has saved where Hornet died.</summary>
+    internal static void SendCocoonOutside()
+    {
+        PlayerData save = PlayerData.instance;
+        if (Find(save.HeroCorpseScene) == null)
+            return;
+        save.HeroCorpseScene = EntranceScene;
+        save.HeroCorpseMarkerGuid = null;
+        save.HeroDeathScenePos = CocoonPosition;
+        save.HeroDeathSceneSize = EntranceSceneSize;
+    }
+
+    /// <summary>Dying or quitting after this returns to right outside of the chapel.</summary>
+    internal static void RespawnOutside() =>
+        PlayerData.instance.SetBenchRespawn(RespawnMarkerName, EntranceScene, spawnType: 0, facingRight: false);
+
+    /// <summary>The game starts over from the first room if it doesn't know the place to respawn at.</summary>
+    internal static void RegisterRespawnPoint()
+    {
+        if (SceneTeleportMap.GetTeleportMap().TryGetValue(EntranceScene, out SceneTeleportMap.SceneInfo info)
+            && !info.RespawnPoints.Contains(RespawnMarkerName))
+            info.RespawnPoints.Add(RespawnMarkerName);
     }
 
     private static void AddAreaTitle(Scene scene)
@@ -257,6 +376,12 @@ internal static class Chapel
 
     internal static IEnumerable<T> InScene<T>(Scene scene) where T : Component => scene.GetRootGameObjects()
         .SelectMany(root => root.GetComponentsInChildren<T>(includeInactive: true)).ToArray();
+
+    private static void Remove(Scene scene, Predicate<Transform> match)
+    {
+        foreach (GameObject found in FindAll(scene, match))
+            Object.DestroyImmediate(found);
+    }
 
     /// <summary>Leaves out anything whose parent already matches, since it'd be destroyed with it.</summary>
     private static List<GameObject> FindAll(Scene scene, Predicate<Transform> match)
