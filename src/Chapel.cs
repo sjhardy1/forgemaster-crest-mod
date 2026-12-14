@@ -87,10 +87,10 @@ internal static class Chapel
 
     private static readonly string[] AltarClutterPrefixes = ["Water Drip", "Wet"];
 
-    private static bool _waitingForShrine;
+    private static bool _isPreparing;
 
-    /// <summary>So that failing to load it doesn't keep the chapel from loading.</summary>
-    private static bool _triedShrine;
+    /// <summary>So that failing to load something doesn't keep the chapel from loading.</summary>
+    private static bool _hasPrepared;
 
     /// <summary>The room of the chapel that Hornet is in, if any.</summary>
     internal static Room? Current { get; private set; }
@@ -119,25 +119,33 @@ internal static class Chapel
         if (Find(info.SceneName) is not { } room)
             return true;
 
-        if (room == Altar && ChapelShrine.IsNeeded && !ChapelShrine.IsLoaded && !_triedShrine)
+        if (!_hasPrepared && Prepare(room) is { } preparation)
         {
             // The door has faded the screen to black by now, so the wait isn't visible.
-            if (!_waitingForShrine)
-                gm.StartCoroutine(LoadShrineFirst(gm, info));
+            if (!_isPreparing)
+                gm.StartCoroutine(PrepareFirst(preparation, gm, info));
             return false;
         }
 
-        _triedShrine = false;
+        _hasPrepared = false;
         info.SceneResourceLocation = FindScene(room.Template);
         return true;
     }
 
-    private static IEnumerator LoadShrineFirst(GameManager gm, GameManager.SceneLoadInfo info)
+    /// <returns>Loads what the room needs from others, if anything.</returns>
+    private static IEnumerator? Prepare(Room room)
     {
-        _waitingForShrine = true;
-        yield return ChapelShrine.Load();
-        _waitingForShrine = false;
-        _triedShrine = true;
+        if (room == Altar)
+            return ChapelShrine.IsNeeded && !ChapelShrine.IsLoaded ? ChapelShrine.Load() : null;
+        return !ChapelGauntlet.IsBeaten(Arena.Name) && !ChapelGauntlet.IsLoaded ? ChapelGauntlet.Load() : null;
+    }
+
+    private static IEnumerator PrepareFirst(IEnumerator preparation, GameManager gm, GameManager.SceneLoadInfo info)
+    {
+        _isPreparing = true;
+        yield return preparation;
+        _isPreparing = false;
+        _hasPrepared = true;
         gm.BeginSceneTransition(info);
     }
 
@@ -183,6 +191,8 @@ internal static class Chapel
     {
         if (scene.name == Altar.Template && Current != Altar)
             ChapelShrine.Release();
+        else if (scene.name == Arena.Template && Current != Arena)
+            ChapelGauntlet.Release();
     }
 
     private static void SetUpEntrance(Scene scene)
@@ -284,6 +294,8 @@ internal static class Chapel
         ChapelDecor.Add(scene, AltarDoorPosition, ChapelDecor.InnerDoor);
         AddDoor(scene, AltarDoor, AltarDoorPosition, Altar, AltarExit);
         AddAreaTitle(scene);
+        if (!ChapelGauntlet.IsBeaten(Arena.Name))
+            ChapelGauntlet.Place(scene);
     }
 
     private static void SetUpAltar(Scene scene)
@@ -305,6 +317,7 @@ internal static class Chapel
 
         Connect(scene, AltarExit, Arena.Name, AltarDoor);
         ChapelDecor.Add(scene, Vector2.zero, ChapelDecor.Room);
+        ChapelBraziers.Add(scene, isLit: !ChapelShrine.IsCrestTaken);
         ChapelShrine.Place(scene);
     }
 

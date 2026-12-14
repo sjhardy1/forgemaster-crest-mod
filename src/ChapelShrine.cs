@@ -6,9 +6,6 @@ using HutongGames.PlayMaker.Actions;
 using Silksong.FsmUtil;
 using TeamCherry.Localization;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
-using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -30,8 +27,7 @@ internal static class ChapelShrine
 
     private static GameObject? _shrine;
 
-    /// <summary>Keeps the shrine's textures and sounds loaded without the room it came from.</summary>
-    private static AsyncOperationHandle<SceneInstance>? _assets;
+    private static readonly SceneDonor Donor = new(DonorScene);
 
     internal static bool IsNeeded => ForgemasterCrestPlugin.Crest.ToolCrest is { } crest && crest && !crest.IsUnlocked;
 
@@ -43,55 +39,25 @@ internal static class ChapelShrine
     internal static IEnumerator Load()
     {
         Release();
-        AsyncOperationHandle<SceneInstance> load = Addressables.LoadSceneAsync(
-            $"Scenes/{DonorScene}", LoadSceneMode.Additive, activateOnLoad: false);
-        yield return load;
-        if (load.Status != AsyncOperationStatus.Succeeded)
-        {
-            ForgemasterCrestPlugin.Log.LogError($"Couldn't load the altar: {load.OperationException}");
-            yield break;
-        }
-
-        // Unloading the room lets go of it once, and Release does so again.
-        Addressables.ResourceManager.Acquire(load);
-        _assets = load;
-
-        SceneManager.sceneLoaded += TakeShrine;
-        yield return load.Result.ActivateAsync();
-        SceneManager.sceneLoaded -= TakeShrine;
-
-        yield return SceneManager.UnloadSceneAsync(load.Result.Scene);
+        yield return Donor.Load(TakeShrine);
         if (!_shrine)
             ForgemasterCrestPlugin.Log.LogError("Couldn't find the altar.");
     }
 
-    /// <summary>
-    /// Removes the rest of the room straight away, before any of it starts, can touch Hornet or
-    /// gets written to the save file.
-    /// </summary>
-    private static void TakeShrine(Scene scene, LoadSceneMode mode)
+    private static void TakeShrine(Scene scene)
     {
-        if (scene.name != DonorScene)
+        _shrine = Chapel.InScene<Transform>(scene).FirstOrDefault(t => t.name == ShrineName)?.gameObject;
+        if (!_shrine)
             return;
 
-        _shrine = Chapel.InScene<Transform>(scene).FirstOrDefault(t => t.name == ShrineName)?.gameObject;
-        if (_shrine)
+        // It tries to move these out of itself while it's being turned on, which isn't
+        // possible. The marker is for waking up inside of the chapel.
+        foreach (string unused in (string[])["Active After Crest Get", "Death Respawn Marker"])
         {
-            // It tries to move these out of itself while it's being turned on, which isn't
-            // possible. The marker is for waking up inside of the chapel.
-            foreach (string unused in (string[])["Active After Crest Get", "Death Respawn Marker"])
-            {
-                if (_shrine!.transform.Find(unused) is { } child && child)
-                    Object.DestroyImmediate(child.gameObject);
-            }
-
-            _shrine!.SetActive(false);
-            _shrine.transform.SetParent(null);
-            Object.DontDestroyOnLoad(_shrine);
+            if (_shrine!.transform.Find(unused) is { } child && child)
+                Object.DestroyImmediate(child.gameObject);
         }
-
-        foreach (GameObject root in scene.GetRootGameObjects())
-            Object.DestroyImmediate(root);
+        SceneDonor.Keep(_shrine!);
     }
 
     internal static void Place(Scene scene)
@@ -99,7 +65,7 @@ internal static class ChapelShrine
         if (!_shrine)
             return;
         GameObject shrine = _shrine!;
-        SceneManager.MoveGameObjectToScene(shrine, scene);
+        SceneDonor.Move(shrine, scene);
         shrine.transform.position = new Vector3(Position.x, Position.y, shrine.transform.position.z);
         try
         {
@@ -121,9 +87,7 @@ internal static class ChapelShrine
         if (_shrine)
             Object.Destroy(_shrine);
         _shrine = null;
-        if (_assets is { } assets && assets.IsValid())
-            Addressables.Release(assets);
-        _assets = null;
+        Donor.Release();
     }
 
     private static void MakeForgemaster(GameObject shrine)
@@ -168,6 +132,7 @@ internal static class ChapelShrine
             Transform hero = HeroController.instance.transform;
             hero.position = new Vector3(shrine.transform.position.x, hero.position.y, hero.position.z);
             Chapel.RespawnOutside();
+            ChapelBraziers.PutOut();
         });
 
         // This is what the autosave would be called.

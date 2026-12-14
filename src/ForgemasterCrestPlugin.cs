@@ -27,7 +27,7 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
         Log = Logger;
 
         // Needleforge requires crests to be registered during Awake.
-        // Anything not set here (like the HUD frame) falls back to the Hunter crest.
+        // Anything not set here falls back to the Hunter crest.
         Crest = NeedleforgePlugin.AddCrest(
             name: CrestName,
             displayName: new LocalisedString($"Mods.{Id}", "CREST_NAME"),
@@ -41,6 +41,7 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
         Crest.UnlockedAtStart = false;
 
         AddToolSlots();
+        ForgeHudFrame.Setup(Crest);
         FlameMoveset.Setup(Crest);
 
         // Binding heals nothing by itself; completing it raises the shield instead.

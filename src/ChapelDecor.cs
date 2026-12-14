@@ -33,13 +33,23 @@ internal static class ChapelDecor
 
         // What the altar stands in front of.
         new("sauna_pipe_0000_1", 17.5f, 30.3f, 1.2f, 1.25f, 0.9f, 0f, "#FFFFFFFF"),
+    ];
 
-        // Braziers.
+    internal static readonly Piece[] Braziers =
+    [
         new("dock_fg_pipe_piece_peg", 11.4f, 30.2f, 0.6f, 0.9f, 0.95f, 0f, "#FFFFFFFF"),
-        new("lava_rocks_glow_0001_Color-Balance-1", 11.4f, 31.75f, 0.55f, 0.36f, 0.36f, 0f, "#FFFFFFFF"),
-        new("light_effect_v02", 11.4f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
         new("dock_fg_pipe_piece_peg", 23.6f, 30.2f, 0.6f, 0.9f, 0.95f, 0f, "#FFFFFFFF"),
+    ];
+
+    internal static readonly Piece[] BrazierCoals =
+    [
+        new("lava_rocks_glow_0001_Color-Balance-1", 11.4f, 31.75f, 0.55f, 0.36f, 0.36f, 0f, "#FFFFFFFF"),
         new("lava_rocks_glow_0001_Color-Balance-1", 23.6f, 31.75f, 0.55f, -0.36f, 0.36f, 0f, "#FFFFFFFF"),
+    ];
+
+    internal static readonly Piece[] BrazierLight =
+    [
+        new("light_effect_v02", 11.4f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
         new("light_effect_v02", 23.6f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
     ];
 
@@ -68,11 +78,13 @@ internal static class ChapelDecor
     /// <summary>The way from the arena to the altar.</summary>
     internal static readonly Piece[] InnerDoor =
     [
-        new("solid", 0f, 2.1f, 0.9f, 3.0f, 4.2f, 0f, "#050304FF"),
-        new("light_effect_v02", 0f, 1.6f, 0.87f, 0.9f, 1.1f, 0f, "#FF5A14A0"),
+        // Wide enough to end behind the solid parts of the frame.
+        new("solid", 0f, 2.15f, 0.9f, 4.5f, 4.3f, 0f, "#050304FF"),
+        new("solid", 0f, 4.6f, 0.9f, 3.0f, 0.8f, 0f, "#050304FF"),
+        new("light_effect_v02", 0f, 1.6f, 0.87f, 0.8f, 1.0f, 0f, "#FF5A14A0"),
         new("SC_0046_sc_door_smaller", -1.75f, 2.35f, 0.8f, 0.72f, 0.72f, 0f, "#FFFFFFFF"),
         new("SC_0046_sc_door_smaller", 1.75f, 2.35f, 0.8f, -0.72f, 0.72f, 0f, "#FFFFFFFF"),
-        new("brass__0029_dock_arch_top_01", 0f, 4.8f, 0.7f, 0.45f, 0.45f, 0f, "#FFFFFFFF"),
+        new("brass__0029_dock_arch_top_01", 0f, 4.75f, 0.7f, 0.48f, 0.48f, 0f, "#FFFFFFFF"),
     ];
 
     private static Sprite? _solid;
