@@ -13,7 +13,8 @@ internal sealed class ForgeShield : MonoBehaviour
     private static ForgeShield? _instance;
 
     private HeroController _hc = null!;
-    private SpriteFlash.FlashHandle _glow;
+    private SpriteFlash.FlashHandle _flash;
+    private ForgeGlow? _glow;
     private float _timer;
     private float _interval;
     private int _healsLeft;
@@ -82,24 +83,35 @@ internal sealed class ForgeShield : MonoBehaviour
 
     private void StartShield()
     {
-        StopGlow();
+        StopFlash();
         IsActive = true;
         _timer = 0f;
         _interval = Tools.Multibinder ? Settings.MultibinderMaskInterval.Value : Settings.ShieldMaskInterval.Value;
         _healsLeft = Tools.Multibinder ? Settings.MultibinderMasks.Value : Settings.ShieldMasks.Value;
         _blocksLeft = Tools.WardingBell ? Settings.WardingBellHits.Value : Settings.ShieldHits.Value;
 
-        _glow = _hc.SpriteFlash.Flash(
-            new Color(0.75f, 0.85f, 1f), amount: 0.45f, timeUp: 0.4f, stayTime: 0.1f, timeDown: 0.5f,
+        _flash = _hc.SpriteFlash.Flash(
+            new Color(1f, 0.58f, 0.22f), amount: 0.45f, timeUp: 0.4f, stayTime: 0.1f, timeDown: 0.5f,
             stayDownTime: 0.2f, repeating: true, repeatTimes: 0, repeatingPriority: 1);
         FlameFx.Burst(transform.position, count: 30, speed: 7f, size: 0.8f);
+        // This runs inside the bind, which would never finish if an exception escaped.
+        try
+        {
+            if (!_glow)
+                _glow = ForgeGlow.Create(_hc);
+            if (_glow)
+                _glow!.Show();
+        }
+        catch (Exception e)
+        {
+            ForgemasterCrestPlugin.Log.LogError($"Couldn't show the shield's glow: {e}");
+        }
         try
         {
             ShieldHud.Show();
         }
         catch (Exception e)
         {
-            // This runs inside the bind, which would never finish if an exception escaped.
             ForgemasterCrestPlugin.Log.LogError($"Couldn't show the shields in the HUD: {e}");
             ShieldHud.Hide(animate: false);
         }
@@ -124,14 +136,16 @@ internal sealed class ForgeShield : MonoBehaviour
     private void StopShield()
     {
         IsActive = false;
-        StopGlow();
+        StopFlash();
+        if (_glow)
+            _glow!.Hide();
         ShieldHud.Hide(animate: true);
     }
 
-    private void StopGlow()
+    private void StopFlash()
     {
-        if (_glow.ID != 0)
-            _hc.SpriteFlash.CancelRepeatingFlash(_glow);
-        _glow = default;
+        if (_flash.ID != 0)
+            _hc.SpriteFlash.CancelRepeatingFlash(_flash);
+        _flash = default;
     }
 }

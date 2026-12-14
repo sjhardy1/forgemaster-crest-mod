@@ -9,12 +9,13 @@ Requires version 1.1 or newer of the game.
   - **Sideways:** a short, fast wave of flame.
   - **Up:** a wide, low wave overhead.
   - **Down:** a jet of flame that pushes Hornet upwards for as long as it keeps shooting out.
+    Hold left or right as well to aim it diagonally, which pushes her back too.
   - **Dash:** a flaming lance. Hornet bounces off enemies it hits.
   - **Charged:** a slam into the ground that erupts in flames. Enemies can't hurt Hornet
     during the dive.
 - **Bind:** instead of healing straight away, Hornet is shielded for 9 seconds and recovers a
   mask every 3 seconds. The shield blocks one hit, which ends it early. While it
-  lasts, the masks in the HUD are bells.
+  lasts, Hornet glows orange and the masks in the HUD are bells.
 - **Warmth:** cold builds up 30% slower, on top of the same effect from Flintslate.
 - **Tools:** 1 Silk Skill, 1 red, 1 blue and 1 yellow slot, plus 1 red and 2 blue unlocked with
   Memory Lockets.

@@ -22,6 +22,13 @@ internal sealed class FlameTrail : MonoBehaviour
         Reshape(area);
     }
 
+    /// <param name="velocity">Which way the flames go from now on, in world space.</param>
+    internal void Aim(Vector2 velocity)
+    {
+        float forwards = HeroController.instance.cState.facingRight ? 1f : -1f;
+        _drift = new Vector2(velocity.x * forwards, velocity.y);
+    }
+
     internal void Reshape(Vector2[] area)
     {
         _area = area;

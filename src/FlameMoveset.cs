@@ -306,7 +306,7 @@ internal static class FlameMoveset
         NailSlash slash = attack.GameObject!.GetComponent<NailSlash>();
         slash.AttackStarting += slash.EnemyDamager.EndDamage;
         Enflame(
-            attack, drift: new(0f, -8f), perSecond: 170f, size: 0.6f, duration: Settings.JetTravelTime.Value);
+            attack, drift: default, perSecond: 170f, size: 0.6f, duration: Settings.JetTravelTime.Value);
         attack.GameObject!.AddComponent<FlameJet>().Setup(
             HeroController.instance, slash, attack.GameObject!.GetComponent<FlameTrail>(), lift);
     }

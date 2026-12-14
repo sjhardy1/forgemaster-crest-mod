@@ -28,9 +28,11 @@ internal static class Settings
     internal static ConfigEntry<float> JetDamage = null!;
     internal static ConfigEntry<float> JetLength = null!;
     internal static ConfigEntry<float> JetWidth = null!;
+    internal static ConfigEntry<float> JetAngle = null!;
     internal static ConfigEntry<float> JetTravelTime = null!;
     internal static ConfigEntry<float> JetPushSpeed = null!;
     internal static ConfigEntry<float> JetPushFalloff = null!;
+    internal static ConfigEntry<float> JetPullSpeed = null!;
 
     internal static ConfigEntry<float> DashDamage = null!;
     internal static ConfigEntry<float> DashSize = null!;
@@ -49,6 +51,7 @@ internal static class Settings
     internal static ConfigEntry<int> ShieldMasks = null!;
     internal static ConfigEntry<float> ShieldMaskInterval = null!;
     internal static ConfigEntry<int> ShieldHits = null!;
+    internal static ConfigEntry<float> ShieldGlow = null!;
 
     internal static ConfigEntry<float> FlintslateSize = null!;
     internal static ConfigEntry<float> MultibinderBindTime = null!;
@@ -84,15 +87,21 @@ internal static class Settings
         UpSize = Size(Up, "Size", "the wave");
 
         JetDamage = Damage(Down, "Damage", 1f);
-        JetLength = Number(Down, "Length", 8.7f, 1f, 25f, "How far down the jet of flame reaches.");
+        JetLength = Number(Down, "Length", 8.7f, 1f, 25f, "How far the jet of flame reaches.");
         JetWidth = Number(Down, "Width", 1.1f, 0.2f, 6f, "How wide the jet of flame is.");
+        JetAngle = Number(Down, "DiagonalAngle", 45f, 0f, 80f,
+            "How far the jet tilts to the side when left or right is held as well as down, in degrees. "
+            + "With 0 it always goes straight down.");
         JetTravelTime = Number(Down, "TravelTime", 0.22f, 0.05f, 1f,
-            "Seconds until the jet reaches its full length. Hornet is pushed upwards for exactly that long.");
+            "Seconds until the jet reaches its full length. Hornet is pushed away from it for exactly that long.");
         JetPushSpeed = Number(Down, "PushSpeed", 4f, 0f, 30f,
-            "How fast the jet pushes Hornet upwards, in units per second.");
+            "How fast the jet pushes Hornet in the opposite direction, in units per second. She runs at 8.25.");
         JetPushFalloff = Number(Down, "PushFalloff", 0.6f, 0f, 1f,
-            "The push gets multiplied by this with every jet in a row, until Hornet lands, clings to a wall "
+            "The upwards push gets multiplied by this with every jet in a row, until Hornet lands, clings to a wall "
             + "or bounces off something. With 1 it never gets weaker.");
+        JetPullSpeed = Number(Down, "PullSpeed", 35f, 5f, 200f,
+            "How fast Hornet moves to a pod or balloon that the jet hit, before she bounces off it, in units per second. "
+            + "On other crests that takes 0.03 seconds from any distance.");
 
         DashDamage = Damage(Dash, "Damage", 1f);
         DashSize = Size(Dash, "Size", "the lance");
@@ -115,6 +124,8 @@ internal static class Settings
         ShieldMaskInterval = Number(Bind, "MaskInterval", 3f, 0.1f, 60f,
             "Seconds until each mask. The shield lasts for this long times the number of masks.");
         ShieldHits = Whole(Bind, "BlockedHits", 1, 1, 20, "How many hits the shield blocks. The last one ends it.");
+        ShieldGlow = Number(Bind, "Glow", 1f, 0f, 2f,
+            "How bright the orange light around Hornet is while she's shielded. With 0 only the rays are left.");
 
         FlintslateSize = Number(ToolsSection, "FlintslateSize", 1.35f, 0.5f, 4f,
             "Needle attacks get this many times bigger with Flintslate.");
