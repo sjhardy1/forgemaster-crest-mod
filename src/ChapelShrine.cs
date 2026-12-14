@@ -132,7 +132,7 @@ internal static class ChapelShrine
             Transform hero = HeroController.instance.transform;
             hero.position = new Vector3(shrine.transform.position.x, hero.position.y, hero.position.z);
             Chapel.RespawnOutside();
-            ChapelBraziers.PutOut();
+            ChapelLights.PutOut(shrine.scene);
         });
 
         // This is what the autosave would be called.

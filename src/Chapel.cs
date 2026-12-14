@@ -292,6 +292,7 @@ internal static class Chapel
 
         Connect(scene, ArenaExit, EntranceScene, EntranceDoor);
         ChapelDecor.Add(scene, AltarDoorPosition, ChapelDecor.InnerDoor);
+        ChapelWall.Add(scene, 56.5f, 16f, 32f, ChapelDecor.ArenaCover, ChapelDecor.ArenaWall);
         AddDoor(scene, AltarDoor, AltarDoorPosition, Altar, AltarExit);
         AddAreaTitle(scene);
         if (!ChapelGauntlet.IsBeaten(Arena.Name))
@@ -317,8 +318,10 @@ internal static class Chapel
 
         Connect(scene, AltarExit, Arena.Name, AltarDoor);
         ChapelDecor.Add(scene, Vector2.zero, ChapelDecor.Room);
-        ChapelBraziers.Add(scene, isLit: !ChapelShrine.IsCrestTaken);
+        ChapelWall.Add(scene, 31.5f, 28f, 42f, ChapelDecor.RoomCover, ChapelDecor.RoomWall);
         ChapelShrine.Place(scene);
+        if (ChapelShrine.IsCrestTaken)
+            ChapelLights.PutOut(scene);
     }
 
     private static void Connect(Scene scene, string exitName, string targetScene, string entryPoint)

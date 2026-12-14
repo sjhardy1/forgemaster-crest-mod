@@ -25,6 +25,8 @@ internal static class ChapelDecor
 
     private const string Solid = "solid";
 
+    internal const string Light = "light_effect_v02";
+
     /// <summary>The room with the altar. The floor is at y = 29, and the middle at x = 17.5.</summary>
     internal static readonly Piece[] Room =
     [
@@ -33,24 +35,38 @@ internal static class ChapelDecor
 
         // What the altar stands in front of.
         new("sauna_pipe_0000_1", 17.5f, 30.3f, 1.2f, 1.25f, 0.9f, 0f, "#FFFFFFFF"),
-    ];
 
-    internal static readonly Piece[] Braziers =
-    [
+        // Braziers.
         new("dock_fg_pipe_piece_peg", 11.4f, 30.2f, 0.6f, 0.9f, 0.95f, 0f, "#FFFFFFFF"),
-        new("dock_fg_pipe_piece_peg", 23.6f, 30.2f, 0.6f, 0.9f, 0.95f, 0f, "#FFFFFFFF"),
-    ];
-
-    internal static readonly Piece[] BrazierCoals =
-    [
         new("lava_rocks_glow_0001_Color-Balance-1", 11.4f, 31.75f, 0.55f, 0.36f, 0.36f, 0f, "#FFFFFFFF"),
+        new("light_effect_v02", 11.4f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
+        new("dock_fg_pipe_piece_peg", 23.6f, 30.2f, 0.6f, 0.9f, 0.95f, 0f, "#FFFFFFFF"),
         new("lava_rocks_glow_0001_Color-Balance-1", 23.6f, 31.75f, 0.55f, -0.36f, 0.36f, 0f, "#FFFFFFFF"),
+        new("light_effect_v02", 23.6f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
     ];
 
-    internal static readonly Piece[] BrazierLight =
+    /// <summary>Over the door that the room used to have on the right.</summary>
+    internal static readonly Piece[] RoomCover =
     [
-        new("light_effect_v02", 11.4f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
-        new("light_effect_v02", 23.6f, 32.3f, 0.5f, 1.1f, 1.1f, 0f, "#FF7A2880"),
+        new("solid", 81.9f, 34f, 0f, 100f, 80f, 0f, "#000000FF"),
+    ];
+
+    internal static readonly Piece[] RoomWall =
+    [
+        new("dock_steam_door_0000_2", 31.4f, 32.1f, 0f, -0.6f, 0.62f, 0f, "#FFFFFFFF"),
+    ];
+
+    /// <summary>Over the rest of the arena's original room, which goes on to the right and below.</summary>
+    internal static readonly Piece[] ArenaCover =
+    [
+        new("solid", 107f, 25f, 0f, 100f, 90f, 0f, "#000000FF"),
+        new("solid", 40f, -6.8f, 0f, 140f, 45f, 0f, "#000000FF"),
+        new("solid", 55f, 13.5f, 0f, 8f, 7.2f, 0f, "#000000FF"),
+    ];
+
+    internal static readonly Piece[] ArenaWall =
+    [
+        new("brass__0028_dock_arch_side", 56.2f, 21.3f, 0f, -0.55f, 0.62f, 0f, "#FFFFFFFF"),
     ];
 
     /// <summary>The way into the chapel. From here on, (0, 0) is the floor in the middle of the doorway.</summary>

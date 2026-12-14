@@ -32,7 +32,7 @@ Some tools work differently on this crest:
 
 The crest is bound at the altar in the Chapel of the Forgemaster, which is past an arena that
 has to be cleared first. The way in is in the Deep Docks, in the dead end down and to the right
-of the Flintslate. Once the crest has been taken, the braziers go out, the doors shut for good, and
+of the Flintslate. Once the crest has been taken, the lights go out, the doors shut for good, and
 Hornet respawns in front of them until she rests at a bench.
 
 Anything lost by dying in the chapel can be picked up outside of its doors.
