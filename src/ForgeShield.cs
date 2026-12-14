@@ -6,14 +6,10 @@ namespace ForgemasterCrest;
 /// <summary>
 /// The shielded state granted by binding. It restores a mask at regular intervals and blocks
 /// a hit, which ends it early. Multibinder makes it heal more, and Warding Bell makes it block
-/// a second hit.
+/// more hits.
 /// </summary>
 internal sealed class ForgeShield : MonoBehaviour
 {
-    private const int Heals = 3, MultibinderHeals = 4;
-    private const float HealInterval = 3f, MultibinderHealInterval = 2.5f;
-    private const int Blocks = 1, WardingBellBlocks = 2;
-
     private static ForgeShield? _instance;
 
     private HeroController _hc = null!;
@@ -89,9 +85,9 @@ internal sealed class ForgeShield : MonoBehaviour
         StopGlow();
         IsActive = true;
         _timer = 0f;
-        _interval = Tools.Multibinder ? MultibinderHealInterval : HealInterval;
-        _healsLeft = Tools.Multibinder ? MultibinderHeals : Heals;
-        _blocksLeft = Tools.WardingBell ? WardingBellBlocks : Blocks;
+        _interval = Tools.Multibinder ? Settings.MultibinderMaskInterval.Value : Settings.ShieldMaskInterval.Value;
+        _healsLeft = Tools.Multibinder ? Settings.MultibinderMasks.Value : Settings.ShieldMasks.Value;
+        _blocksLeft = Tools.WardingBell ? Settings.WardingBellHits.Value : Settings.ShieldHits.Value;
 
         _glow = _hc.SpriteFlash.Flash(
             new Color(0.75f, 0.85f, 1f), amount: 0.45f, timeUp: 0.4f, stayTime: 0.1f, timeDown: 0.5f,

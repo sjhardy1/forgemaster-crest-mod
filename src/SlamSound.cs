@@ -7,7 +7,6 @@ namespace ForgemasterCrest;
 internal static class SlamSound
 {
     private const string ClipName = "explosion_pimpilo";
-    private const float Volume = 0.5f;
 
     private static AudioClip? _clip;
 
@@ -15,7 +14,7 @@ internal static class SlamSound
     {
         if (!_clip)
             return;
-        new AudioEvent { Clip = _clip!, Volume = Volume, PitchMin = 0.96f, PitchMax = 1.04f }
+        new AudioEvent { Clip = _clip!, Volume = Settings.SlamExplosionVolume.Value, PitchMin = 0.96f, PitchMax = 1.04f }
             .SpawnAndPlayOneShot(position);
     }
 

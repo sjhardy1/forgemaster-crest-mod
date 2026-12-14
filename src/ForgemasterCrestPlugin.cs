@@ -26,6 +26,8 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
     {
         Log = Logger;
 
+        Settings.Init(Config);
+
         // Needleforge requires crests to be registered during Awake.
         // Anything not set here falls back to the Hunter crest.
         Crest = NeedleforgePlugin.AddCrest(
@@ -49,11 +51,10 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
         {
             healPerBind.Value = 0;
             numBinds.Value = 1;
-            secondsPerBind.Value = Tools.Multibinder ? 1.5f : 1.2f;
+            secondsPerBind.Value = Tools.Multibinder ? Settings.MultibinderBindTime.Value : Settings.BindTime.Value;
         };
         Crest.BindCompleteEvent += ForgeShield.Raise;
 
-        CrestReset.Init(Config);
         Chapel.Init();
 
         Harmony harmony = new(Id);

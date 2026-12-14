@@ -33,11 +33,17 @@ internal static class FlameMoveset
         new(0f, -0.42f), new(-3.0f, -0.28f),
     ];
 
-    private static readonly Vector2[] JetHitbox =
-    [
-        new(0.2f, FlameJet.HalfWidth), new(-FlameJet.Length, FlameJet.HalfWidth),
-        new(-FlameJet.Length, -FlameJet.HalfWidth), new(0.2f, -FlameJet.HalfWidth),
-    ];
+    /// <summary>Only a placeholder: FlameJet changes it as the jet gets longer.</summary>
+    private static readonly Vector2[] JetHitbox = [new(0.2f, 0.5f), new(-1f, 0.5f), new(-1f, -0.5f), new(0.2f, -0.5f)];
+
+    private static readonly Vector2 SideScale = new(1f, 1f);
+
+    /// <summary>Rotated, so X is how tall the wave is and Y is how wide.</summary>
+    private static readonly Vector2 UpScale = new(0.9f, 1.75f);
+
+    private static readonly Vector2 DashScale = new(1.5f, 1.2f);
+
+    private static readonly Vector2 EruptionScale = new(2.4f, 1.8f);
 
     private static readonly Vector2[] PlungeHitbox =
         [new(-2.6f, 0f), new(-1.6f, 0.65f), new(1f, 0.65f), new(1f, -0.65f), new(-1.6f, -0.65f)];
@@ -65,9 +71,9 @@ internal static class FlameMoveset
         // The down attack reads its type from the config, so this has to come first.
         moveset.HeroConfig = CreateHeroConfig();
 
-        moveset.Slash = CreateWave("Forge Slash", new Vector2(1f, -1f));
-        moveset.AltSlash = CreateWave("Forge Slash Alt", new Vector2(1f, 1f));
-        moveset.WallSlash = CreateWave("Forge Wall Slash", new Vector2(1f, 1f), new Vector2(0.6f, 0f));
+        moveset.Slash = CreateWave("Forge Slash");
+        moveset.AltSlash = CreateWave("Forge Slash Alt");
+        moveset.WallSlash = CreateWave("Forge Wall Slash", new Vector2(0.6f, 0f));
 
         moveset.UpSlash = new Attack
         {
@@ -78,8 +84,6 @@ internal static class FlameMoveset
             Hitbox = WaveHitbox,
             Position = new Vector2(0f, 0.6f),
             Rotation = Quaternion.Euler(0f, 0f, -90f),
-            // Rotated, so X is how tall the wave is and Y is how wide.
-            Scale = new Vector2(0.9f, 1.75f),
             TravelDistance = new Vector2(0f, 0.5f),
             TravelDuration = 0.16f,
             KnockbackMult = 0.5f,
@@ -91,7 +95,6 @@ internal static class FlameMoveset
             AnimLibrary = ForgeAnimations.Effects,
             AnimName = ForgeAnimations.Jet,
             UseVanillaSound = VanillaCrest.WANDERER,
-            // FlameJet changes this as the jet gets longer.
             Hitbox = JetHitbox,
             Position = new Vector2(0f, -0.3f),
             Rotation = Quaternion.Euler(0f, 0f, 90f),
@@ -112,7 +115,6 @@ internal static class FlameMoveset
                     UseVanillaSound = VanillaCrest.HUNTER,
                     Hitbox = LanceHitbox,
                     Position = new Vector2(0.3f, -0.27f),
-                    Scale = new Vector2(1.5f, 1.2f),
                     KnockbackMult = 0.67f,
                 },
             ],
@@ -128,7 +130,6 @@ internal static class FlameMoveset
             TinkerHitbox = NoTinkerHitbox,
             Rotation = Quaternion.Euler(0f, 0f, 90f),
             Scale = new Vector2(0.9f, 1.4f),
-            DamageMult = 0.8f,
             StunDamage = 0.5f,
             KnockbackMult = 0.5f,
         };
@@ -141,9 +142,7 @@ internal static class FlameMoveset
             Hitbox = EruptionHitbox,
             TinkerHitbox = NoTinkerHitbox,
             Position = new Vector2(0f, -1.2f),
-            Scale = new Vector2(2.4f, 1.8f),
             KeepWorldPosition = true,
-            DamageMult = 2f,
             StunDamage = 1.5f,
             KnockbackMult = 1f,
             CameraShakeIndex = 0,
@@ -159,7 +158,39 @@ internal static class FlameMoveset
             Steps = [Plunge, Eruption],
         };
 
+        ApplySettings(moveset);
         moveset.OnInitialized += () => OnInitialized(moveset);
+    }
+
+    /// <summary>Also changes attacks that have already been created.</summary>
+    private static void ApplySettings(MovesetData moveset)
+    {
+        // For comparison, Shaman is 0.35 / 0.1 / 0.5 / 0.25 and Hunter 0.35 / 0.15 / 0.41 / 0.205.
+        ((HeroConfigNeedleforge)moveset.HeroConfig!).SetAttackFields(
+            time: 0.28f, recovery: 0.1f, cooldown: Settings.AttackCooldown.Value,
+            quickSpeedMult: 1.5f, quickCooldown: Settings.QuickAttackCooldown.Value);
+
+        foreach (Attack side in new[] { moveset.Slash!, moveset.AltSlash!, moveset.WallSlash! })
+        {
+            side.DamageMult = Settings.SideDamage.Value;
+            side.Scale = SideScale * Settings.SideSize.Value;
+            side.TravelDistance = new Vector2(-Settings.SideTravelDistance.Value, 0f);
+        }
+        // Mirrored, so that it alternates.
+        moveset.Slash!.Scale *= new Vector2(1f, -1f);
+
+        moveset.UpSlash!.DamageMult = Settings.UpDamage.Value;
+        moveset.UpSlash.Scale = UpScale * Settings.UpSize.Value;
+
+        moveset.DownSlash!.DamageMult = Settings.JetDamage.Value;
+
+        DashAttack.Step lance = moveset.DashSlash!.Steps[0];
+        lance.DamageMult = Settings.DashDamage.Value;
+        lance.Scale = DashScale * Settings.DashSize.Value;
+
+        Plunge.DamageMult = Settings.SlamDiveDamage.Value;
+        Eruption.DamageMult = Settings.SlamEruptionDamage.Value;
+        Eruption.Scale = EruptionScale * Settings.SlamEruptionSize.Value;
     }
 
     private static HeroConfigNeedleforge CreateHeroConfig()
@@ -170,10 +201,6 @@ internal static class FlameMoveset
         config.canBind = true;
         config.SetCanUseAbilities(true);
 
-        // For comparison, Shaman is 0.35 / 0.1 / 0.5 / 0.25 and Hunter 0.35 / 0.15 / 0.41 / 0.205.
-        config.SetAttackFields(
-            time: 0.28f, recovery: 0.1f, cooldown: 0.37f,
-            quickSpeedMult: 1.5f, quickCooldown: 0.19f);
         config.wallSlashSlowdown = true;
 
         config.downSlashType = DownSlashTypes.Slash;
@@ -191,7 +218,7 @@ internal static class FlameMoveset
         }
     }
 
-    private static Attack CreateWave(string name, Vector2 scale, Vector2 position = default) => new()
+    private static Attack CreateWave(string name, Vector2 position = default) => new()
     {
         Name = name,
         AnimLibrary = ForgeAnimations.Effects,
@@ -200,9 +227,6 @@ internal static class FlameMoveset
         Hitbox = WaveHitbox,
         TinkerHitbox = WaveTinkerHitbox,
         Position = position,
-        Scale = scale,
-        // Shaman's wave travels 4.4 units.
-        TravelDistance = new Vector2(-2.6f, 0f),
         TravelDuration = 0.17f,
         TravelCurve = WaveCurve,
         TravelRecoilTime = 0.25f,
@@ -214,6 +238,9 @@ internal static class FlameMoveset
     {
         try
         {
+            Settings.Reload();
+            ApplySettings(moveset);
+
             HeroController hc = HeroController.instance;
             ForgeAnimations.Fill(
                 hunter: VanillaReferences.GetLibraryForCrestType(VanillaCrest.HUNTER)!,
@@ -253,6 +280,8 @@ internal static class FlameMoveset
         FlameTrail trail = attack.GameObject!.AddComponent<FlameTrail>();
         trail.Configure(attack.Hitbox, drift, perSecond, size, duration);
 
+        // Uses the current scale for Long Needle as well, in case the settings have changed.
+        nailAttack.SetLongNeedleHandled();
         Vector3 scale = nailAttack.scale;
         Vector3 longNeedleScale = nailAttack.longNeedleScale;
         nailAttack.AttackStarting += () =>
@@ -273,10 +302,13 @@ internal static class FlameMoveset
 
     private static void AddJet(AttackBase attack, DownBlastLift lift)
     {
-        NailAttackBase nailAttack = Enflame(
-            attack, drift: new(0f, -8f), perSecond: 170f, size: 0.6f, duration: FlameJet.TravelTime);
+        // The next jet can start before the last one has ended, if it was made to take long.
+        NailSlash slash = attack.GameObject!.GetComponent<NailSlash>();
+        slash.AttackStarting += slash.EnemyDamager.EndDamage;
+        Enflame(
+            attack, drift: new(0f, -8f), perSecond: 170f, size: 0.6f, duration: Settings.JetTravelTime.Value);
         attack.GameObject!.AddComponent<FlameJet>().Setup(
-            HeroController.instance, (NailSlash)nailAttack, attack.GameObject!.GetComponent<FlameTrail>(), lift);
+            HeroController.instance, slash, attack.GameObject!.GetComponent<FlameTrail>(), lift);
     }
 
     /// <param name="direction">Which way enemies are knocked, in degrees.</param>

@@ -10,14 +10,7 @@ namespace ForgemasterCrest;
 /// </summary>
 internal sealed class ForgeSlam : FsmStateAction
 {
-    private const float AnticTime = 0.25f;
-    private const float RiseSpeed = 25f;
-    private const float FallSpeed = 45f;
     private const float MaxFallTime = 3f;
-    private const float LandTime = 0.32f;
-
-    /// <summary>How long Hornet stays invincible after the slam has finished.</summary>
-    private const float InvulnTail = 0.2f;
 
     private enum Phase { Antic, Fall, Land }
 
@@ -49,8 +42,9 @@ internal sealed class ForgeSlam : FsmStateAction
         {
             case Phase.Antic:
                 // Drift upwards, slowing to a stop.
-                _hc.rb2d.linearVelocity = new Vector2(0f, Mathf.Lerp(RiseSpeed, 0f, _timer / AnticTime));
-                if (_timer >= AnticTime)
+                _hc.rb2d.linearVelocity = new Vector2(0f, Mathf.Lerp(
+                    Settings.SlamRiseSpeed.Value, 0f, _timer / Settings.SlamHangTime.Value));
+                if (_timer >= Settings.SlamHangTime.Value)
                     StartFall();
                 break;
 
@@ -61,13 +55,13 @@ internal sealed class ForgeSlam : FsmStateAction
                 else if (_timer >= MaxFallTime)
                     Fsm.Event(FsmEvent.Finished);
                 else
-                    _hc.rb2d.linearVelocity = new Vector2(0f, -FallSpeed);
+                    _hc.rb2d.linearVelocity = new Vector2(0f, -Settings.SlamFallSpeed.Value);
                 break;
 
             case Phase.Land:
                 KeepInvulnerable();
                 _hc.rb2d.linearVelocity = Vector2.zero;
-                if (_timer >= LandTime)
+                if (_timer >= Settings.SlamLandTime.Value)
                     Fsm.Event(FsmEvent.Finished);
                 break;
         }
@@ -96,7 +90,7 @@ internal sealed class ForgeSlam : FsmStateAction
         _stuckSteps = 0;
 
         KeepInvulnerable();
-        _hc.rb2d.linearVelocity = new Vector2(0f, -FallSpeed);
+        _hc.rb2d.linearVelocity = new Vector2(0f, -Settings.SlamFallSpeed.Value);
         FlameMoveset.Plunge.StartAttack();
     }
 
@@ -109,7 +103,7 @@ internal sealed class ForgeSlam : FsmStateAction
         FlameMoveset.Eruption.StartAttack();
         SlamSound.Play(_hc.transform.position);
         Vector2 feet = new(_hc.transform.position.x, _hc.col2d.bounds.min.y);
-        float size = FlameImbuement.SizeMultiplier;
+        float size = FlameImbuement.SizeMultiplier * Settings.SlamEruptionSize.Value;
         FlameFx.Eruption(feet, halfWidth: 5f * size, count: Mathf.RoundToInt(90 * size));
     }
 
@@ -131,6 +125,6 @@ internal sealed class ForgeSlam : FsmStateAction
     /// </summary>
     private void KeepInvulnerable()
     {
-        _hc.parryInvulnTimer = Mathf.Max(_hc.parryInvulnTimer, InvulnTail);
+        _hc.parryInvulnTimer = Mathf.Max(_hc.parryInvulnTimer, Settings.SlamInvincibleTime.Value);
     }
 }

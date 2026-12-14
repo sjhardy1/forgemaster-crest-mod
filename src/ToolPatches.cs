@@ -11,8 +11,6 @@ namespace ForgemasterCrest;
 [HarmonyPatch]
 internal static class ToolPatches
 {
-    private const float MagmaBellCooldown = 3f;
-
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeSilk), typeof(int), typeof(SilkSpool.SilkTakeSource))]
     [HarmonyPrefix]
     private static bool FreeWisps(SilkSpool.SilkTakeSource source) =>
@@ -23,7 +21,7 @@ internal static class ToolPatches
     private static void ShortenMagmaBellCooldown(ref float __result)
     {
         if (Tools.MagmaBell)
-            __result = Mathf.Min(__result, MagmaBellCooldown);
+            __result = Mathf.Min(__result, Settings.MagmaBellCooldown.Value);
     }
 }
 

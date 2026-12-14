@@ -12,24 +12,20 @@ namespace ForgemasterCrest;
 /// </summary>
 internal sealed class FlameJet : MonoBehaviour
 {
-    internal const float Length = 8.7f;
-    internal const float HalfWidth = 0.55f;
-
-    /// <summary>How long the jet takes to reach its full length.</summary>
-    internal const float TravelTime = 0.22f;
-
     /// <summary>How long the jet takes to disappear, and how thin it is by then.</summary>
     private const float FadeTime = 0.14f, FadedWidth = 0.3f;
 
     /// <summary>How long the jet can keep hitting things after Hornet bounced off something.</summary>
     private const float HitTimeAfterBounce = 0.1f;
 
-    /// <summary>The picture is a bit wider than the hitbox, because its edges are soft.</summary>
-    private const float PictureHalfWidth = 0.85f;
+    /// <summary>The picture is wider than the hitbox, because its edges are soft.</summary>
+    private const float PictureWidth = 1.55f;
 
     private const int Frames = 3;
     private const float FramesPerSecond = 24f;
     private const int TerrainMask = 1 << 8;
+
+    private static float HalfWidth => Settings.JetWidth.Value / 2f;
 
     private readonly Vector2[] _area = new Vector2[4];
     private readonly Vector3[] _vertices = new Vector3[4];
@@ -76,10 +72,10 @@ internal sealed class FlameJet : MonoBehaviour
 
     private void Ignite()
     {
-        _length = Length;
+        _length = Settings.JetLength.Value;
         if (Gameplay.LongNeedleTool.IsEquipped)
             _length *= Gameplay.LongNeedleMultiplier.x;
-        _speed = _length / TravelTime;
+        _speed = _length / Settings.JetTravelTime.Value;
         if (_hc.IsUsingQuickening)
             _speed *= _hc.Config.QuickAttackSpeedMult;
 
@@ -259,7 +255,7 @@ internal sealed class FlameJet : MonoBehaviour
             (bottom, top) = (top, bottom);
 
         // Thins quickly at first, while it's still bright.
-        float halfWidth = PictureHalfWidth * Mathf.Lerp(FadedWidth, 1f, (1f - _faded) * (1f - _faded));
+        float halfWidth = HalfWidth * PictureWidth * Mathf.Lerp(FadedWidth, 1f, (1f - _faded) * (1f - _faded));
         Color colour = new(1f, 1f, 1f, 1f - _faded * _faded);
         for (int i = 0; i < 4; i++)
         {

@@ -29,6 +29,16 @@ Some tools work differently on this crest:
 | Magma Bell | Recharges in 3 seconds instead of 5. Hornet can stand on hot floors and cling to hot walls indefinitely, and swim in still lava for up to 3 seconds before it hurts. The swim time comes back on solid ground. |
 | Volt Filament | Becomes Torch Filament, which replaces the electricity of Silk Skills with fire. A single hit sets enemies burning instead of shocking them. |
 
+## Settings
+
+Damage, sizes, speeds, timings, tool effects and prices can all be changed, one attack or tool at
+a time. Start the game once with the mod, then edit
+`BepInEx/config/io.github.sjhardy1.forgemastercrest.cfg`, or use the config editor of your mod
+manager. Every setting comes with an explanation, its default and the values it accepts.
+
+Changes to the file take effect the next time a save is loaded, so quitting to the main menu and
+continuing is enough. The numbers on this page are the defaults.
+
 ## Finding the crest
 
 The crest is bound at the altar in the Chapel of the Forgemaster, which is past an arena that

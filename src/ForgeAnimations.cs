@@ -35,7 +35,7 @@ internal static class ForgeAnimations
             Clip(Wave, 36, Frames(shaman, "SlashEffect", 2, 3, 4, 5, 6, 7, 8, 9), triggers: [0, 6]),
             // Never seen, it just times the hitbox of FlameJet: slightly longer than the jet
             // takes to reach its full length.
-            Clip(Jet, 30, Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6, 6, 6), triggers: [0, 8]),
+            Clip(Jet, 8f / (Settings.JetTravelTime.Value + 0.047f), Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6, 6, 6), triggers: [0, 8]),
             Clip(DashLance, 23, Frames(hunter, "DashStabEffect", 0, 1, 2, 3, 4, 5, 6)),
             // Only one trigger, so the hitbox stays on until the slam ends the attack.
             Clip(Plunge, 24, Frames(hunter, "DashStabEffect", 0, 1, 2, 3), triggers: [0], loopStart: 1),

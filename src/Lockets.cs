@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BepInEx.Configuration;
 using TeamCherry.Localization;
 
 namespace ForgemasterCrest;
@@ -12,7 +13,7 @@ internal static class Lockets
 {
     private const string LocketName = "Crest Socket Unlocker";
 
-    private sealed class Offer(string stockName, string id, string descriptionKey, int cost)
+    private sealed class Offer(string stockName, string id, string descriptionKey, ConfigEntry<int> price)
     {
         internal readonly string StockName = stockName;
 
@@ -20,7 +21,7 @@ internal static class Lockets
         internal readonly string Id = id;
 
         internal readonly string DescriptionKey = descriptionKey;
-        internal readonly int Cost = cost;
+        internal readonly ConfigEntry<int> Price = price;
         internal ShopItem? Item;
         internal ShopItem[]? VanillaStock;
         internal ShopItem[]? Stock;
@@ -28,9 +29,9 @@ internal static class Lockets
 
     private static readonly Offer[] Offers =
     [
-        new("Forgedaughter Stock", "Locket Forge Daughter", "LOCKET_FORGE_DAUGHTER_DESC", 240),
-        new("Architect Stock", "Locket Twelfth Architect", "LOCKET_TWELFTH_ARCHITECT_DESC", 500),
-        new("City Merchant Stock", "Locket Jubilana", "LOCKET_JUBILANA_DESC", 550),
+        new("Forgedaughter Stock", "Locket Forge Daughter", "LOCKET_FORGE_DAUGHTER_DESC", Settings.ForgeDaughterPrice),
+        new("Architect Stock", "Locket Twelfth Architect", "LOCKET_TWELFTH_ARCHITECT_DESC", Settings.TwelfthArchitectPrice),
+        new("City Merchant Stock", "Locket Jubilana", "LOCKET_JUBILANA_DESC", Settings.JubilanaPrice),
     ];
 
     /// <summary>The save file's own record of one-off things, filed under a room that doesn't exist.</summary>
@@ -58,6 +59,9 @@ internal static class Lockets
         Offer? offer = Array.Find(Offers, offer => offer.StockName == stockName);
         if (offer == null || stock == null)
             return stock!;
+
+        if (offer.Item)
+            offer.Item!.cost = offer.Price.Value;
 
         // The shop compares arrays to tell if its stock changed, so always give it the same one.
         if (offer.Stock != null && offer.VanillaStock == stock && offer.Item)
@@ -89,7 +93,7 @@ internal static class Lockets
         item.displayName = new LocalisedString("UI", "INV_NAME_CREST_SOCKET");
         item.description = new LocalisedString($"Mods.{ForgemasterCrestPlugin.Id}", offer.DescriptionKey);
         item.currencyType = CurrencyType.Money;
-        item.cost = offer.Cost;
+        item.cost = offer.Price.Value;
         item.savedItem = locket;
         return item;
     }

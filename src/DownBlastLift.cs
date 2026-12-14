@@ -8,10 +8,6 @@ namespace ForgemasterCrest;
 /// </summary>
 internal sealed class DownBlastLift : MonoBehaviour
 {
-    /// <summary>In units per second, for as long as the jet is still shooting out.</summary>
-    private const float Speed = 4f;
-    private const float Falloff = 0.6f;
-
     private HeroController _hc = null!;
     private float _strength = 1f;
     private float _speed;
@@ -27,8 +23,8 @@ internal sealed class DownBlastLift : MonoBehaviour
 
     internal void Begin()
     {
-        _speed = Speed * _strength;
-        _strength *= Falloff;
+        _speed = Settings.JetPushSpeed.Value * _strength;
+        _strength *= Settings.JetPushFalloff.Value;
     }
 
     /// <summary>Has to be called in every physics step of the push.</summary>

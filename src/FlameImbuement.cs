@@ -14,8 +14,6 @@ internal static class FlameImbuement
 {
     private static readonly Color EmberTint = new(1f, 0.6f, 0.25f);
 
-    private const float FlintslateSize = 1.35f;
-
     // The game's field has a different name in the version this project compiles against.
     private static readonly FieldInfo? ElementField =
         AccessTools.Field(typeof(HeroNailImbuement), "primaryElement");
@@ -23,7 +21,7 @@ internal static class FlameImbuement
     /// <summary>
     /// Attacks already burn without Flintslate, so it makes them bigger as well as stronger.
     /// </summary>
-    internal static float SizeMultiplier => FlintslateActive ? FlintslateSize : 1f;
+    internal static float SizeMultiplier => FlintslateActive ? Settings.FlintslateSize.Value : 1f;
 
     private static bool FlintslateActive
     {

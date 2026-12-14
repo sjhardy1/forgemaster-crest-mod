@@ -12,7 +12,6 @@ namespace ForgemasterCrest;
 /// </summary>
 internal sealed class LavaSwim : MonoBehaviour
 {
-    private const float SwimTime = 3f;
     private const float WarningTime = 1f;
     private const float WarningInterval = 0.25f;
     private const float FadeInTime = 0.2f, FadeOutTime = 0.4f;
@@ -31,7 +30,7 @@ internal sealed class LavaSwim : MonoBehaviour
     private AudioSource _sizzle = null!;
     private float _sizzleVolume;
     private bool _isHot;
-    private float _timeLeft = SwimTime;
+    private float _timeLeft = Settings.MagmaBellSwimTime.Value;
     private float _measuredX;
     private float _nextWarning;
     private float _pendingFlames;
@@ -157,7 +156,7 @@ internal sealed class LavaSwim : MonoBehaviour
         {
             _pool = null;
             if (_hc.cState.onGround && !_hc.cState.hazardDeath)
-                _timeLeft = SwimTime;
+                _timeLeft = Settings.MagmaBellSwimTime.Value;
             return;
         }
 
