@@ -1,5 +1,6 @@
 using GlobalSettings;
 using HarmonyLib;
+using HutongGames.PlayMaker.Actions;
 using TeamCherry.Localization;
 using UnityEngine;
 
@@ -32,20 +33,22 @@ internal static class TorchPatches
             __result = TorchFilament.Icon(__result);
     }
 
-    [HarmonyPatch(typeof(Gameplay), nameof(Gameplay.ZapDamageTag), MethodType.Getter)]
+    /// <summary>State machines ask this before using electric effects.</summary>
+    [HarmonyPatch(typeof(CheckIfToolEquipped), nameof(CheckIfToolEquipped.IsTrue), MethodType.Getter)]
     [HarmonyPostfix]
-    private static void BurnInsteadOfShock(ref DamageTag __result)
+    private static void HideFromStateMachines(CheckIfToolEquipped __instance, ref bool __result)
     {
-        if (Tools.TorchFilament)
-            __result = TorchFilament.Burn(__result);
+        if (__result && TorchFilament.Replaces(__instance.Tool.Value as ToolItem))
+            __result = false;
     }
 
-    [HarmonyPatch(typeof(GlobalSettings.Corpse), nameof(GlobalSettings.Corpse.ZapBurnEffect), MethodType.Getter)]
-    [HarmonyPostfix]
-    private static void BurnCorpses(ref ParticleEffectsLerpEmission __result)
+    /// <summary>The equivalent for effects that aren't controlled by a state machine.</summary>
+    [HarmonyPatch(typeof(ToolEquipChecker), nameof(ToolEquipChecker.SendEvents))]
+    [HarmonyPrefix]
+    private static void HideFromCheckers(ToolEquipChecker __instance, ref bool isEquipped)
     {
-        if (Tools.TorchFilament)
-            __result = GlobalSettings.Corpse.FireBurnEffect;
+        if (isEquipped && TorchFilament.Replaces(__instance.tool))
+            isEquipped = false;
     }
 
     /// <summary>The glow around silk skills in the HUD.</summary>
@@ -55,6 +58,15 @@ internal static class TorchPatches
     {
         if (__instance.skillZapIcon && __instance.isZap && Tools.ShowTorchFilament)
             __instance.skillZapIcon.color *= Recolour.FireTint;
+    }
+
+    /// <summary>Equipping a silk skill in the inventory sets it on fire too.</summary>
+    [HarmonyPatch(typeof(InventoryItemToolBase), nameof(InventoryItemToolBase.UpdateGetIconColour))]
+    [HarmonyPrefix]
+    private static void SwapEquipEffect(InventoryItemToolBase __instance)
+    {
+        if (__instance.zapEquipEffect)
+            EquipFlames.Configure(__instance.zapEquipEffect, Tools.ShowTorchFilament);
     }
 
     /// <summary>The same glow in the inventory.</summary>

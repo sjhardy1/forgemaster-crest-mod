@@ -15,6 +15,7 @@ internal sealed class LavaSwim : MonoBehaviour
     private const float SwimTime = 3f;
     private const float WarningTime = 1f;
     private const float WarningInterval = 0.25f;
+    private const float FadeInTime = 0.2f, FadeOutTime = 0.4f;
 
     // Doesn't exist in the version this project compiles against.
     private static readonly FieldInfo? RegionField =
@@ -25,7 +26,13 @@ internal sealed class LavaSwim : MonoBehaviour
     private HeroController _hc = null!;
     private HeroWaterController _water = null!;
     private LavaPool? _pool;
+    private LavaPool? _measuredPool;
+    private GameObject? _shield;
+    private AudioSource _sizzle = null!;
+    private float _sizzleVolume;
+    private bool _isHot;
     private float _timeLeft = SwimTime;
+    private float _measuredX;
     private float _nextWarning;
     private float _pendingFlames;
 
@@ -34,6 +41,59 @@ internal sealed class LavaSwim : MonoBehaviour
         _instance = this;
         _hc = GetComponent<HeroController>();
         _water = GetComponent<HeroWaterController>();
+
+        GameObject audio = new("Forgemaster Lava Sizzle");
+        audio.transform.SetParent(transform, worldPositionStays: false);
+        _sizzle = audio.AddComponent<AudioSource>();
+        _sizzle.playOnAwake = false;
+        _sizzle.loop = true;
+        _sizzle.volume = 0f;
+        if (_water.normalSwimAudio)
+            _sizzle.outputAudioMixerGroup = _water.normalSwimAudio.outputAudioMixerGroup;
+        audio.AddComponent<AudioSourceGamePause>();
+    }
+
+    private void Update()
+    {
+        SetHot(_pool);
+
+        // The same fades as hot coals.
+        _sizzleVolume = Mathf.MoveTowards(
+            _sizzleVolume, _isHot ? 1f : 0f, Time.deltaTime / (_isHot ? FadeInTime : FadeOutTime));
+        _sizzle.volume = _sizzleVolume;
+        if (_sizzleVolume <= 0f && _sizzle.isPlaying && !_isHot)
+            _sizzle.Stop();
+    }
+
+    /// <summary>Starts or stops the effects of standing on hot coals with Magma Bell.</summary>
+    private void SetHot(bool isHot)
+    {
+        if (isHot == _isHot)
+            return;
+        _isHot = isHot;
+        EventRegister.SendEvent(isHot ? "LAVA BELL SIZZLE START" : "LAVA BELL SIZZLE STOP");
+
+        if (isHot && LavaHeat.Sizzle)
+        {
+            _sizzle.clip = LavaHeat.Sizzle;
+            _sizzle.Play();
+        }
+        if (isHot && !_shield && LavaHeat.Shield)
+        {
+            _shield = Instantiate(LavaHeat.Shield!, transform.position, Quaternion.identity, transform);
+            _shield.SetActive(false);
+        }
+        if (!_shield || !_shield!.TryGetComponent(out LavaBellCoalRegionShield shield))
+            return;
+        if (isHot)
+        {
+            _shield.SetActive(true);
+            shield.Begin();
+        }
+        else
+        {
+            shield.End();
+        }
     }
 
     /// <returns>True if the lava shouldn't hurt Hornet.</returns>
@@ -52,6 +112,17 @@ internal sealed class LavaSwim : MonoBehaviour
         {
             return false;
         }
+
+        // The hitbox can reach above or below what looks like the surface. Above it, let Hornet
+        // pass unharmed, both on the way in and when she jumps out again.
+        if (_measuredPool != pool || !IsNear(pool))
+        {
+            pool.FindSurface(transform.position);
+            _measuredPool = pool;
+            _measuredX = transform.position.x;
+        }
+        if (transform.position.y > pool.FloatY + 0.05f)
+            return true;
 
         // Water holds Hornet above the surface until she's done binding, so do the same.
         if (state.isBinding)
@@ -76,6 +147,9 @@ internal sealed class LavaSwim : MonoBehaviour
     /// <summary>False once Hornet has moved on to some actual water.</summary>
     private bool IsInside(LavaPool pool) =>
         RegionField == null || (SurfaceWaterRegion?)RegionField.GetValue(_water) == pool.Surface;
+
+    private bool IsNear(LavaPool pool) =>
+        Mathf.Abs(transform.position.x - _measuredX) < 2f && pool.IsStill;
 
     private void FixedUpdate()
     {

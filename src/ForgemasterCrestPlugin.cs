@@ -56,20 +56,21 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
         Logger.LogInfo($"Plugin {Name} ({Id}) has loaded!");
     }
 
-    /// <summary>The positions match the circles drawn by tools/generate_sprites.py.</summary>
+    /// <summary>The positions match the crest's design, Assets/crest_example.png.</summary>
     private static void AddToolSlots()
     {
         // Saves refer to slots by their order, so only ever add new ones to the end. Skills and
         // red tools share their bindings, so each of those needs a different one.
-        Crest.AddBlueSlot(new Vector2(0f, 1.5f), isLocked: false);
-        Crest.AddRedSlot(AttackToolBinding.Up, new Vector2(-0.87f, -1.65f), isLocked: false);
+        Crest.AddBlueSlot(new Vector2(-1.57f, 0.5f), isLocked: false);
+        Crest.AddRedSlot(AttackToolBinding.Up, new Vector2(0f, 2.5f), isLocked: false);
 
         // Unlocked with memory lockets.
-        Crest.AddBlueSlot(new Vector2(-1.75f, 0.6f), isLocked: true);
-        Crest.AddBlueSlot(new Vector2(1.75f, 0.6f), isLocked: true);
-        Crest.AddRedSlot(AttackToolBinding.Down, new Vector2(0.87f, -1.65f), isLocked: true);
+        Crest.AddBlueSlot(new Vector2(-1.32f, -1.98f), isLocked: true);
+        Crest.AddBlueSlot(new Vector2(1.32f, -1.98f), isLocked: true);
+        Crest.AddRedSlot(AttackToolBinding.Down, new Vector2(0f, -2.85f), isLocked: true);
 
-        Crest.AddSkillSlot(AttackToolBinding.Neutral, new Vector2(0f, -0.2f), isLocked: false);
+        Crest.AddSkillSlot(AttackToolBinding.Neutral, new Vector2(0f, -0.8f), isLocked: false);
+        Crest.AddYellowSlot(new Vector2(1.57f, 0.5f), isLocked: false);
 
         Crest.ApplyAutoSlotNavigation(angleRange: 80f);
     }

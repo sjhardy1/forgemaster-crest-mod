@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using GlobalEnums;
 using HarmonyLib;
 using UnityEngine;
@@ -10,9 +12,17 @@ namespace ForgemasterCrest;
 /// </summary>
 internal sealed class LavaPool : MonoBehaviour
 {
-    // How high the water surface object, and Hornet when floating, are above the pool's hitbox.
-    private const float SurfaceOffset = 1f;
-    internal const float FloatOffset = SurfaceOffset + 0.4f;
+    /// <summary>The swimming code keeps Hornet this far above the water object.</summary>
+    private const float SwimHeight = 0.4f;
+
+    /// <summary>
+    /// How far the visible surface of most pools is above their hitbox, for any pool where it
+    /// can't be found.
+    /// </summary>
+    private const float UsualSurface = 0.35f;
+
+    /// <summary>The visible surface is never further from the hitbox than this.</summary>
+    private const float MaxSurfaceDistance = 1.5f;
 
     /// <summary>How long rising or falling lava has to stay still before it counts as a pool.</summary>
     private const float SettleTime = 1f;
@@ -20,6 +30,8 @@ internal sealed class LavaPool : MonoBehaviour
     private BoxCollider2D _box = null!;
     private LavaBox _lava = null!;
     private SurfaceWaterRegion? _surface;
+    private MeshRenderer[]? _visibleLava;
+    private float _surfaceOffset = UsualSurface;
     private float _lastY;
     private float _stillTime = SettleTime;
 
@@ -27,7 +39,11 @@ internal sealed class LavaPool : MonoBehaviour
 
     internal Bounds Bounds => _box.bounds;
 
-    internal float FloatY => Bounds.max.y + FloatOffset;
+    /// <summary>
+    /// Hornet's height while swimming. In water she's level with the visible surface, so do the
+    /// same here.
+    /// </summary>
+    internal float FloatY => Bounds.max.y + _surfaceOffset;
 
     internal DamageHero Damager { get; private set; } = null!;
 
@@ -47,7 +63,7 @@ internal sealed class LavaPool : MonoBehaviour
                 _surface.color = new Color(1f, 0.45f, 0.1f);
             }
             _surface!.transform.SetPositionAndRotation(
-                new Vector3(Bounds.center.x, Bounds.max.y + SurfaceOffset, transform.position.z), Quaternion.identity);
+                new Vector3(Bounds.center.x, FloatY - SwimHeight, transform.position.z), Quaternion.identity);
             return _surface;
         }
     }
@@ -58,6 +74,7 @@ internal sealed class LavaPool : MonoBehaviour
         _lava = GetComponent<LavaBox>();
         Damager = GetComponent<DamageHero>();
         _lastY = transform.position.y;
+        LavaHeat.Load();
     }
 
     private void FixedUpdate()
@@ -67,10 +84,59 @@ internal sealed class LavaPool : MonoBehaviour
         _lastY = y;
     }
 
+    /// <summary>
+    /// Works out where the surface of the lava appears to be. Pools have separate objects for
+    /// their hitbox and their looks, which were lined up by hand, so it's different for each.
+    /// </summary>
+    internal void FindSurface(Vector3 hero)
+    {
+        _visibleLava ??= [.. FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
+            .Where(renderer => renderer.name.StartsWith("LavaBase", StringComparison.Ordinal))];
+
+        float hitboxTop = Bounds.max.y;
+        float closest = float.MaxValue;
+        _surfaceOffset = UsualSurface;
+        foreach (MeshRenderer lava in _visibleLava)
+        {
+            if (!lava || !lava.enabled || !lava.gameObject.activeInHierarchy)
+                continue;
+            Bounds bounds = lava.bounds;
+            // Lavafalls use the same objects, but reach far above the pool.
+            if (hero.x < bounds.min.x - 1f || hero.x > bounds.max.x + 1f
+                || Mathf.Abs(bounds.max.y - hitboxTop) > MaxSurfaceDistance)
+            {
+                continue;
+            }
+
+            // Pools are made of several layers. Hornet's legs are hidden by the nearest one in
+            // front of her, so prefer that to any behind her.
+            float depth = bounds.center.z - hero.z;
+            float distance = depth > 0.1f ? depth + 2f : -depth;
+            if (distance >= closest)
+                continue;
+            closest = distance;
+            _surfaceOffset = Mathf.Clamp(
+                AlignDepth(bounds.max.y, bounds.center.z, hero.z) - hitboxTop, -0.6f, MaxSurfaceDistance);
+        }
+    }
+
+    /// <summary>
+    /// The camera has perspective, so something at another depth appears at a different height.
+    /// </summary>
+    private static float AlignDepth(float y, float z, float targetZ)
+    {
+        Camera camera = Camera.main;
+        if (!camera || camera.orthographic)
+            return y;
+        Vector3 eye = camera.transform.position;
+        float depth = z - eye.z, targetDepth = targetZ - eye.z;
+        return depth > 1f && targetDepth > 1f ? eye.y + (y - eye.y) * targetDepth / depth : y;
+    }
+
     internal void Splash(float x)
     {
         if (_lava.lavaSplashSmallPrefab)
-            _lava.lavaSplashSmallPrefab.Spawn(new Vector3(x, Bounds.max.y + 0.5f, 0.003f));
+            _lava.lavaSplashSmallPrefab.Spawn(new Vector3(x, FloatY, 0.003f));
     }
 }
 

@@ -27,7 +27,11 @@ internal static class Tools
     /// <summary>Volt Filament, which turns into Torch Filament on this crest.</summary>
     internal static bool TorchFilament => Active(Gameplay.ZapImbuementTool);
 
-    /// <summary>The same, but for menus, where tools can be inactive.</summary>
+    /// <summary>Whether a hit comes from a silk skill that Torch Filament sets on fire.</summary>
+    internal static bool IsTorchHit(HitInstance hit) =>
+        hit.RepresentingTool && hit.RepresentingTool.Type == ToolItemType.Skill && TorchFilament;
+
+    /// <summary>The same as <see cref="TorchFilament"/>, but for menus, where tools can be inactive.</summary>
     internal static bool ShowTorchFilament =>
         ForgemasterCrestPlugin.Crest.IsEquipped && Gameplay.ZapImbuementTool.IsEquippedHud;
 

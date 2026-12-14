@@ -41,10 +41,16 @@ internal static class EmptySpoolPatch
     private static IEnumerable<CodeInstruction> AllowEmptySpool(IEnumerable<CodeInstruction> instructions)
     {
         bool found = false;
+        string? lastString = null;
         foreach (CodeInstruction instruction in instructions)
         {
             yield return instruction;
-            if (!instruction.LoadsField(AccessTools.Field(typeof(PlayerData), nameof(PlayerData.silk))))
+
+            // Silksong Prepatcher turns every "playerData.silk" into "playerData.GetInt("silk")".
+            bool readsSilk = instruction.LoadsField(AccessTools.Field(typeof(PlayerData), nameof(PlayerData.silk)))
+                || (lastString == nameof(PlayerData.silk) && instruction.operand is MethodInfo { Name: nameof(PlayerData.GetInt) });
+            lastString = instruction.opcode == OpCodes.Ldstr ? (string)instruction.operand : null;
+            if (!readsSilk)
                 continue;
             found = true;
             yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Tools), nameof(Tools.SilkForWisps)));

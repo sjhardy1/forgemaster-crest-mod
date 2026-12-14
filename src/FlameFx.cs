@@ -60,7 +60,7 @@ internal static class FlameFx
         main.playOnAwake = false;
         main.loop = true;
         main.startSpeed = 0;
-        main.maxParticles = 800;
+        main.maxParticles = 1500;
 
         // Particles only ever come from Emit().
         ParticleSystem.EmissionModule emission = ps.emission;
@@ -68,6 +68,69 @@ internal static class FlameFx
         ParticleSystem.ShapeModule shape = ps.shape;
         shape.enabled = false;
 
+        ParticleSystemRenderer renderer = AddFlameLook(ps);
+
+        // Draw on the same layer as Hornet.
+        if (HeroController.instance && HeroController.instance.TryGetComponent(out MeshRenderer hero))
+        {
+            renderer.sortingLayerID = hero.sortingLayerID;
+            renderer.sortingOrder = hero.sortingOrder;
+        }
+
+        ps.Play();
+        return ps;
+    }
+
+    /// <summary>
+    /// A burst of flames that plays whenever it's activated, even while the game is paused.
+    /// </summary>
+    /// <param name="template">Something to draw the flames in front of.</param>
+    internal static GameObject CreateMenuBurst(Transform parent, Renderer? template)
+    {
+        GameObject go = new("Forgemaster Equip Flames") { layer = parent.gameObject.layer };
+        go.SetActive(false);
+        go.transform.SetParent(parent, worldPositionStays: false);
+        go.transform.localPosition = new Vector3(0f, -0.15f, -0.4f);
+
+        ParticleSystem ps = go.AddComponent<ParticleSystem>();
+        ParticleSystem.MainModule main = ps.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.Local;
+        main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+        main.useUnscaledTime = true;
+        main.playOnAwake = true;
+        main.loop = false;
+        main.duration = 0.35f;
+        main.startSpeed = 0.5f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.45f, 0.9f);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
+
+        ParticleSystem.EmissionModule emission = ps.emission;
+        emission.rateOverTime = 60f;
+        emission.SetBursts([new ParticleSystem.Burst(0f, 22)]);
+
+        ParticleSystem.ShapeModule shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.6f;
+
+        ParticleSystem.VelocityOverLifetimeModule rise = ps.velocityOverLifetime;
+        rise.enabled = true;
+        rise.space = ParticleSystemSimulationSpace.Local;
+        rise.x = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
+        rise.y = new ParticleSystem.MinMaxCurve(1f, 2.6f);
+        rise.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+        ParticleSystemRenderer renderer = AddFlameLook(ps);
+        if (template)
+        {
+            renderer.sortingLayerID = template!.sortingLayerID;
+            renderer.sortingOrder = template.sortingOrder + 1;
+        }
+        return go;
+    }
+
+    private static ParticleSystemRenderer AddFlameLook(ParticleSystem ps)
+    {
         Gradient heat = new();
         heat.SetKeys(
             [
@@ -89,17 +152,8 @@ internal static class FlameFx
         size.enabled = true;
         size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0.25f));
 
-        ParticleSystemRenderer renderer = go.GetComponent<ParticleSystemRenderer>();
+        ParticleSystemRenderer renderer = ps.GetComponent<ParticleSystemRenderer>();
         renderer.material = new Material(Shader.Find("Sprites/Default")) { mainTexture = Art.LoadTexture("flame") };
-
-        // Draw on the same layer as Hornet.
-        if (HeroController.instance && HeroController.instance.TryGetComponent(out MeshRenderer hero))
-        {
-            renderer.sortingLayerID = hero.sortingLayerID;
-            renderer.sortingOrder = hero.sortingOrder;
-        }
-
-        ps.Play();
-        return ps;
+        return renderer;
     }
 }

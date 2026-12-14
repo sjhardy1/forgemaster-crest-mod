@@ -85,46 +85,66 @@ def scale(mask, k):
     return mask.point(lambda v: round(v * k))
 
 
-# --- Crest emblem: a heater shield crowned with flames ----------------------
+# --- Crest emblem: cleaned up from the concept art --------------------------
 
-K = 0.92
-SLOTS = [(0, 1.5), (-1.75, 0.6), (1.75, 0.6), (0, -0.2), (-0.87, -1.65), (0.87, -1.65)]
+CONCEPT = "crest_example.png"
+CONCEPT_PPU = 126  # pixels of concept art per unit in the game
+SKILL_Y = -0.8     # height of the big circle, which holds the skill slot
 
-BODY = path((0, 3.5),
-            ((0.05, 2.95), (0.75, 2.95), (0.72, 2.2)),      # centre flame
-            ((1.05, 2.45), (1.45, 2.6), (1.55, 3.15)),      # inner flame
-            ((1.95, 2.65), (1.95, 2.25), (1.75, 1.75)),
-            ((2.25, 1.8), (2.75, 2.0), (3.0, 2.5)),         # shoulder
-            ((3.15, 1.6), (2.95, 1.2), (2.85, 0.5)),
-            ((2.75, -1.3), (1.9, -2.7), (0, -3.6)))
-BODY = [(x * K, y * K) for x, y in mirror(BODY)[:-1]]
+# Pixel positions in the concept art: the centre of the big circle in the silhouette (on the
+# left) and in the outline without icons (on the right).
+FILL_CIRCLE = (624, 876)
+LINE_CIRCLE = (2293, 887)
 
-CURLS = [
-    path((1.2, -1.6), ((1.3, -1.4), (1.2, -1.2), (1.35, -0.9)),
-         ((1.5, -0.55), (1.2, -0.3), (0.95, -0.45))),
-    path((1.75, -2.3), ((2.1, -1.6), (1.65, -1.1), (2.1, -0.4))),
-    path((0.85, 2.15), ((1.15, 1.7), (0.9, 1.1), (1.25, 0.75))),
-    path((1.55, 2.9), ((1.35, 2.2), (1.5, 1.9), (1.75, 1.75))),
-    path((2.85, 2.2), ((2.75, 1.7), (2.65, 1.6), (2.55, 1.35))),
-]
+# Slot markers to erase from the outline, relative to the big circle.
+MARKERS = [(0, -422), (-197, -162), (201, -166), (-154, 153), (158, 154), (0, 245)]
+
+
+def concept(circle, threshold, level):
+    """Cuts one drawing out, as a 6x7 unit mask with the crest's origin in the middle."""
+    im = Image.open(f"{OUT}/{CONCEPT}").convert("L")
+    w, h = 6 * CONCEPT_PPU, 7 * CONCEPT_PPU
+    left, top = round(circle[0] - w / 2), round(circle[1] - h / 2 + SKILL_Y * CONCEPT_PPU)
+    mask = im.crop((left, top, left + w, top + h))
+    # Removes compression noise from the background.
+    mask = mask.point(lambda v: max(0, min(255, round((v - threshold) * 255 / (level - threshold)))))
+    # The neighbouring drawing.
+    centre = (circle[0] - left, circle[1] - top)
+    ImageDraw.Draw(mask).rectangle((0, 0, centre[0] - 305, h), fill=0)
+    ImageDraw.Draw(mask).rectangle((centre[0] + 305, 0, w, h), fill=0)
+    return mask, centre
+
+
+def erase(mask, centre, radius):
+    x, y = centre
+    ImageDraw.Draw(mask).ellipse((x - radius, y - radius, x + radius, y + radius), fill=0)
+
+
+def at_ppu(mask, ppu, width=6, height=7):
+    """Resizes a 6x7 unit mask, optionally adding a margin around it."""
+    out = Image.new("L", (round(width * ppu), round(height * ppu)))
+    small = mask.resize((round(6 * ppu), round(7 * ppu)), Image.LANCZOS)
+    out.paste(small, ((out.width - small.width) // 2, (out.height - small.height) // 2))
+    return out
 
 
 def crest():
-    c = Canvas(6, 7, 100)
-    holes = union(*[c.disc(x, y, 0.76) for x, y in SLOTS])
-    curls = union(*[c.stroke([(s * x * K, y * K) for x, y in p], 0.045) for p in CURLS for s in (1, -1)])
-    curls = scale(ImageChops.multiply(ImageChops.subtract(curls, holes), c.fill(BODY)), 0.5)
-    rings = union(*[ImageChops.subtract(c.disc(x, y, 0.80), c.disc(x, y, 0.745)) for x, y in SLOTS])
-    c.down(white(union(curls, rings, c.stroke(BODY, 0.055, closed=True)))).save(f"{OUT}/crest_line.png")
+    line, (cx, cy) = concept(LINE_CIRCLE, 40, 250)
+    erase(line, (cx, cy), 85)
+    for x, y in MARKERS:
+        erase(line, (cx + x, cy + y), 27)
+    white(at_ppu(line, 100)).save(f"{OUT}/crest_line.png")
 
-    s = Canvas(6, 7, 42)
-    solid = ImageChops.subtract(s.fill(BODY), union(*[s.disc(x, y, 0.76) for x, y in SLOTS]))
-    s.down(white(solid)).save(f"{OUT}/crest_fill.png")
+    fill, centre = concept(FILL_CIRCLE, 30, 112)
+    erase(fill, centre, 85)
+    for x, y in MARKERS:
+        erase(fill, (centre[0] + x, centre[1] + y), 38)
+    white(at_ppu(fill, 42)).save(f"{OUT}/crest_fill.png")
 
-    g = Canvas(7.6, 8.6, 32)
-    solid = ImageChops.subtract(g.fill(BODY), union(*[g.disc(x, y, 0.76) for x, y in SLOTS]))
-    halo = scale(solid.filter(ImageFilter.GaussianBlur(0.3 * g.ppu)), 0.8)
-    g.down(white(union(solid, halo))).save(f"{OUT}/crest_glow.png")
+    ppu = 32
+    solid = at_ppu(fill, ppu, 7.6, 8.6)
+    halo = scale(solid.filter(ImageFilter.GaussianBlur(0.3 * ppu)), 0.8)
+    white(union(solid, halo)).save(f"{OUT}/crest_glow.png")
 
 
 # --- HUD masks: steel shields with a mask's eyes ----------------------------
