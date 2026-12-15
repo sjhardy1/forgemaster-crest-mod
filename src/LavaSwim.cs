@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using GlobalEnums;
 using HarmonyLib;
@@ -34,6 +35,13 @@ internal sealed class LavaSwim : MonoBehaviour
     private float _measuredX;
     private float _nextWarning;
     private float _pendingFlames;
+
+    private const int TerrainMask = 1 << 8;
+
+    /// <summary>Ground that Hornet doesn't collide with at the moment, because it's hidden in lava.</summary>
+    private readonly HashSet<Collider2D> _sunkThrough = [];
+    private readonly Dictionary<Collider2D, bool> _hiddenGround = [];
+    private float _sinkingTop = float.NegativeInfinity;
 
     private void Awake()
     {
@@ -106,11 +114,8 @@ internal sealed class LavaSwim : MonoBehaviour
             return true;
 
         HeroControllerStates state = _hc.cState;
-        if (!Tools.MagmaBell || !_hc.IsLavaBellActive() || !pool.IsStill
-            || state.dead || state.hazardDeath || state.hazardRespawning || state.transitioning)
-        {
+        if (!CanSwim() || !pool.IsStill)
             return false;
-        }
 
         // The hitbox can reach above or below what looks like the surface. Above it, let Hornet
         // pass unharmed, both on the way in and when she jumps out again.
@@ -143,6 +148,120 @@ internal sealed class LavaSwim : MonoBehaviour
         return true;
     }
 
+    private bool CanSwim()
+    {
+        HeroControllerStates state = _hc.cState;
+        return _timeLeft > 0f && Tools.MagmaBell && _hc.IsLavaBellActive()
+            && !state.dead && !state.hazardDeath && !state.hazardRespawning && !state.transitioning;
+    }
+
+    /// <summary>
+    /// Some pools have ground in them that's hidden by the lava, just above where it hurts.
+    /// Hornet sinks through that while she can swim, instead of standing in the lava. Only the
+    /// scene's own terrain counts, not platforms such as the ones that sink into the lava.
+    /// </summary>
+    private void SinkThroughGround()
+    {
+        Bounds body = _hc.col2d.bounds;
+        LavaPool? pool = _pool ? _pool : FindPoolAround(body);
+        _sinkingTop = pool && CanSwim() && pool!.IsStill ? pool.GetVisibleTop(body.center.x) : float.NegativeInfinity;
+        if (body.min.y > _sinkingTop + 0.1f)
+        {
+            StopSinking();
+            return;
+        }
+
+        // Right below her, and either side of her while she swims along.
+        SinkThrough(pool!, body.center.x);
+        SinkThrough(pool!, body.min.x - 0.3f);
+        SinkThrough(pool!, body.max.x + 0.3f);
+    }
+
+    private static LavaPool? FindPoolAround(Bounds body)
+    {
+        foreach (LavaPool pool in LavaPool.All)
+        {
+            Bounds bounds = pool.Bounds;
+            if (pool && body.center.x > bounds.min.x && body.center.x < bounds.max.x
+                && body.min.y > bounds.max.y - 1f && body.min.y < bounds.max.y + 2f)
+            {
+                return pool;
+            }
+        }
+        return null;
+    }
+
+    private void SinkThrough(LavaPool pool, float x)
+    {
+        Bounds bounds = pool.Bounds;
+        if (x < bounds.min.x || x > bounds.max.x)
+            return;
+        float top = pool.GetVisibleTop(x);
+        if (!Helper.IsLineHittingNoTriggers(
+            new Vector2(x, top + 0.5f), new Vector2(x, bounds.max.y), TerrainMask, null, out RaycastHit2D hit))
+        {
+            return;
+        }
+        Collider2D ground = hit.collider;
+        if (hit.point.y > bounds.max.y + 0.02f && hit.point.y <= top && IsHiddenGround(ground, pool, top)
+            && _sunkThrough.Add(ground))
+        {
+            Physics2D.IgnoreCollision(_hc.col2d, ground, ignore: true);
+        }
+    }
+
+    /// <summary>
+    /// Whether this is part of the scene's terrain, and it's all low enough that ignoring it can't
+    /// let Hornet into a wall next to the lava.
+    /// </summary>
+    private bool IsHiddenGround(Collider2D ground, LavaPool pool, float top)
+    {
+        if (_hiddenGround.TryGetValue(ground, out bool hidden))
+            return hidden;
+
+        // The scene's terrain is made of tiles, in chunks.
+        hidden = ground.name.StartsWith("Chunk ", System.StringComparison.Ordinal);
+        Vector2[] points = ground switch
+        {
+            EdgeCollider2D edge => edge.points,
+            PolygonCollider2D polygon => polygon.points,
+            _ => [],
+        };
+        Bounds bounds = pool.Bounds;
+        foreach (Vector2 point in points)
+        {
+            Vector2 world = ground.transform.TransformPoint(point + ground.offset);
+            if (world.x > bounds.min.x && world.x < bounds.max.x && world.y > top + 0.05f && world.y < top + 4f)
+                hidden = false;
+        }
+        if (_hiddenGround.Count > 100)
+            _hiddenGround.Clear();
+        _hiddenGround[ground] = hidden;
+        return hidden;
+    }
+
+    /// <summary>Lets Hornet stand on the ground again, once she's no longer inside it.</summary>
+    private void StopSinking()
+    {
+        _sunkThrough.RemoveWhere(ground =>
+        {
+            if (!ground)
+                return true;
+            if (_hc.col2d.Distance(ground).distance < 0.05f)
+                return false;
+            Physics2D.IgnoreCollision(_hc.col2d, ground, ignore: false);
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// The game checks for ground below Hornet itself, which would still find what she sinks
+    /// through.
+    /// </summary>
+    internal static bool IsSinking(HeroController hc) =>
+        _instance && _instance!._hc == hc && _instance._sunkThrough.Count > 0
+        && hc.col2d.bounds.min.y <= _instance._sinkingTop + 0.1f;
+
     /// <summary>False once Hornet has moved on to some actual water.</summary>
     private bool IsInside(LavaPool pool) =>
         RegionField == null || (SurfaceWaterRegion?)RegionField.GetValue(_water) == pool.Surface;
@@ -152,6 +271,7 @@ internal sealed class LavaSwim : MonoBehaviour
 
     private void FixedUpdate()
     {
+        SinkThroughGround();
         if (!_pool)
         {
             _pool = null;

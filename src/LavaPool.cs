@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using GlobalEnums;
 using HarmonyLib;
@@ -30,7 +31,7 @@ internal sealed class LavaPool : MonoBehaviour
     private BoxCollider2D _box = null!;
     private LavaBox _lava = null!;
     private SurfaceWaterRegion? _surface;
-    private MeshRenderer[]? _visibleLava;
+    private MeshRenderer[]? _visibleLava, _allVisibleLava;
     private float _surfaceOffset = UsualSurface;
     private float _lastY;
     private float _stillTime = SettleTime;
@@ -77,6 +78,12 @@ internal sealed class LavaPool : MonoBehaviour
         LavaHeat.Load();
     }
 
+    internal static readonly List<LavaPool> All = [];
+
+    private void OnEnable() => All.Add(this);
+
+    private void OnDisable() => All.Remove(this);
+
     private void FixedUpdate()
     {
         float y = transform.position.y;
@@ -90,8 +97,7 @@ internal sealed class LavaPool : MonoBehaviour
     /// </summary>
     internal void FindSurface(Vector3 hero)
     {
-        _visibleLava ??= [.. FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
-            .Where(renderer => renderer.name.StartsWith("LavaBase", StringComparison.Ordinal))];
+        _visibleLava ??= FindVisibleLava("LavaBase");
 
         float hitboxTop = Bounds.max.y;
         float closest = float.MaxValue;
@@ -118,6 +124,30 @@ internal sealed class LavaPool : MonoBehaviour
             _surfaceOffset = Mathf.Clamp(
                 AlignDepth(bounds.max.y, bounds.center.z, hero.z) - hitboxTop, -0.6f, MaxSurfaceDistance);
         }
+    }
+
+    private static MeshRenderer[] FindVisibleLava(params string[] names) =>
+        [.. FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
+            .Where(renderer => names.Any(name => renderer.name.StartsWith(name, StringComparison.Ordinal)))];
+
+    /// <summary>
+    /// How high the lava appears to reach at a place, counting every layer of it, including the
+    /// ones in front of Hornet. Anything below that looks like it's in the lava.
+    /// </summary>
+    internal float GetVisibleTop(float x)
+    {
+        _allVisibleLava ??= FindVisibleLava("LavaBase", "LavaTop");
+        float hitboxTop = Bounds.max.y;
+        float top = hitboxTop + UsualSurface;
+        foreach (MeshRenderer lava in _allVisibleLava)
+        {
+            if (!lava || !lava.enabled || !lava.gameObject.activeInHierarchy)
+                continue;
+            Bounds bounds = lava.bounds;
+            if (x >= bounds.min.x && x <= bounds.max.x && Mathf.Abs(bounds.max.y - hitboxTop) <= MaxSurfaceDistance)
+                top = Mathf.Max(top, bounds.max.y);
+        }
+        return top;
     }
 
     /// <summary>
@@ -154,6 +184,14 @@ internal static class LavaPatches
         {
             __instance.gameObject.AddComponent<LavaPool>();
         }
+    }
+
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.CheckTouchingGround), typeof(bool))]
+    [HarmonyPostfix]
+    private static void NotWhileSinking(HeroController __instance, ref bool __result)
+    {
+        if (__result && LavaSwim.IsSinking(__instance))
+            __result = false;
     }
 
     /// <summary>Touching lava with a charged Magma Bell starts a swim instead of hurting.</summary>
