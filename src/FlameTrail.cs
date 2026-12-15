@@ -50,6 +50,9 @@ internal sealed class FlameTrail : MonoBehaviour
 
     internal void Extinguish() => _timeLeft = 0f;
 
+    /// <summary>Carries on for a while longer, the same as before.</summary>
+    internal void KeepBurning(float time) => _timeLeft = Mathf.Max(_timeLeft, time);
+
     private void OnDisable() => Extinguish();
 
     private void LateUpdate()
