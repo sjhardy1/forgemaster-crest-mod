@@ -23,6 +23,13 @@ internal static class FlameImbuement
     /// </summary>
     internal static float SizeMultiplier => FlintslateActive ? Settings.FlintslateSize.Value : 1f;
 
+    /// <summary>How much longer (and wider) Long Needle makes attacks, the same as in the game.</summary>
+    internal static float LongNeedleMultiplier =>
+        Gameplay.LongNeedleTool.IsEquipped ? Gameplay.LongNeedleMultiplier.x : 1f;
+
+    /// <summary>How much bigger than usual the flames of attacks are, from both tools.</summary>
+    internal static float FlameSize => SizeMultiplier * LongNeedleMultiplier;
+
     private static bool FlintslateActive
     {
         get

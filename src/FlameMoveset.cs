@@ -321,7 +321,7 @@ internal static class FlameMoveset
             Vector3 multiplier = new(size, size, 1f);
             nailAttack.scale = Vector3.Scale(scale, multiplier);
             nailAttack.longNeedleScale = Vector3.Scale(longNeedleScale, multiplier);
-            trail.Ignite(size);
+            trail.Ignite(size * FlameImbuement.LongNeedleMultiplier);
         };
         nailAttack.EndedDamage += _ => trail.Extinguish();
         FireImpact.AddTo(nailAttack);

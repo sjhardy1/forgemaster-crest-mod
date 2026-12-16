@@ -45,7 +45,7 @@ internal sealed class FlameJet : MonoBehaviour
 
     /// <summary>Long Needle makes it wider as well as longer, like the regular slashes.</summary>
     private static float HalfWidth =>
-        Settings.JetWidth.Value / 2f * (Gameplay.LongNeedleTool.IsEquipped ? Gameplay.LongNeedleMultiplier.y : 1f);
+        Settings.JetWidth.Value / 2f * FlameImbuement.LongNeedleMultiplier;
 
     private readonly Vector2[] _area = new Vector2[4];
     private readonly HashSet<Collider2D> _touched = [];
@@ -122,9 +122,7 @@ internal sealed class FlameJet : MonoBehaviour
 
     private void Ignite()
     {
-        _length = Settings.JetLength.Value;
-        if (Gameplay.LongNeedleTool.IsEquipped)
-            _length *= Gameplay.LongNeedleMultiplier.x;
+        _length = Settings.JetLength.Value * FlameImbuement.LongNeedleMultiplier;
         _speed = _length / Settings.JetTravelTime.Value;
         if (_hc.IsUsingQuickening)
             _speed *= _hc.Config.QuickAttackSpeedMult;
@@ -386,12 +384,14 @@ internal sealed class FlameJet : MonoBehaviour
         Vector2 along = new(_surfaceNormal.y, -_surfaceNormal.x);
         // Most of a diagonal jet carries on in the same direction.
         float carry = Vector2.Dot(_aim, along) * FlameSpeed;
+        // Widths are measured in the attack's own units, which Flintslate makes bigger.
+        float halfWidth = HalfWidth * transform.TransformVector(Vector3.up).magnitude;
         for (int side = -1; side <= 1; side += 2)
         {
             FlameFx.Emit(
-                ground + along * (side * Random.Range(0f, HalfWidth)) + _surfaceNormal * 0.2f,
+                ground + along * (side * Random.Range(0f, halfWidth)) + _surfaceNormal * 0.2f,
                 along * (side * Random.Range(4f, 12f) + carry) + _surfaceNormal * Random.Range(0.5f, 4f),
-                size: 0.7f, lifetime: 0.3f);
+                size: 0.7f * FlameImbuement.FlameSize, lifetime: 0.3f);
         }
     }
 

@@ -33,7 +33,10 @@ internal sealed class FlamePillar : MonoBehaviour
 
     /// <summary>Long Needle makes it wider as well as taller, like the regular slashes.</summary>
     private static float HalfWidth =>
-        Settings.PillarWidth.Value / 2f * (Gameplay.LongNeedleTool.IsEquipped ? Gameplay.LongNeedleMultiplier.y : 1f);
+        Settings.PillarWidth.Value / 2f * FlameImbuement.LongNeedleMultiplier;
+
+    /// <summary>The same in world units, since Flintslate makes the attack bigger.</summary>
+    private float WorldHalfWidth => HalfWidth * transform.TransformVector(Vector3.up).magnitude;
 
     private readonly Vector2[] _area = new Vector2[4];
 
@@ -63,17 +66,15 @@ internal sealed class FlamePillar : MonoBehaviour
     /// <param name="side">-1 if it should be to the left of Hornet, or 1 for the right.</param>
     internal void Erupt(int side)
     {
-        _height = Settings.PillarHeight.Value;
-        if (Gameplay.LongNeedleTool.IsEquipped)
-            _height *= Gameplay.LongNeedleMultiplier.x;
+        _height = Settings.PillarHeight.Value * FlameImbuement.LongNeedleMultiplier;
         _speed = _height / Settings.PillarTravelTime.Value;
         if (_hc.IsUsingQuickening)
             _speed *= _hc.Config.QuickAttackSpeedMult;
 
-        FindGround(side);
-        Pin();
         _slash.StartSlash();
         // The size is only right from here on, because starting the attack sets it.
+        FindGround(side);
+        Pin();
         FindCeiling();
 
         _trail.Aim(Vector2.up * FlameSpeed);
@@ -86,11 +87,12 @@ internal sealed class FlamePillar : MonoBehaviour
     {
         Vector2 hero = _hc.transform.position;
         float distance = Settings.PillarDistance.Value;
+        float halfWidth = WorldHalfWidth;
         // Stays in front of walls.
         if (Helper.IsLineHittingNoTriggers(
-            hero, hero + new Vector2(side * (distance + HalfWidth), 0f), TerrainMask, null, out RaycastHit2D wall))
+            hero, hero + new Vector2(side * (distance + halfWidth), 0f), TerrainMask, null, out RaycastHit2D wall))
         {
-            distance = Mathf.Max(wall.distance - HalfWidth, 0f);
+            distance = Mathf.Max(wall.distance - halfWidth, 0f);
         }
 
         float feet = _hc.col2d.bounds.min.y;
@@ -177,12 +179,13 @@ internal sealed class FlamePillar : MonoBehaviour
     private void SplashOffGround()
     {
         Vector2 along = new(_normal.y, -_normal.x);
+        float halfWidth = WorldHalfWidth;
         for (int side = -1; side <= 1; side += 2)
         {
             FlameFx.Emit(
-                (Vector2)_base + along * (side * Random.Range(0f, HalfWidth)) + _normal * 0.2f,
+                (Vector2)_base + along * (side * Random.Range(0f, halfWidth)) + _normal * 0.2f,
                 along * (side * Random.Range(2f, 9f)) + _normal * Random.Range(1f, 6f),
-                size: 0.8f, lifetime: 0.3f);
+                size: 0.8f * FlameImbuement.FlameSize, lifetime: 0.3f);
         }
     }
 

@@ -103,7 +103,7 @@ internal sealed class ForgeSlam : FsmStateAction
         FlameMoveset.Eruption.StartAttack();
         SlamSound.Play(_hc.transform.position);
         Vector2 feet = new(_hc.transform.position.x, _hc.col2d.bounds.min.y);
-        float size = FlameImbuement.SizeMultiplier * Settings.SlamEruptionSize.Value;
+        float size = FlameImbuement.FlameSize * Settings.SlamEruptionSize.Value;
         FlameFx.Eruption(feet, halfWidth: 5f * size, count: Mathf.RoundToInt(90 * size));
     }
 
