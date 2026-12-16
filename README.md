@@ -5,21 +5,59 @@ Requires version 1.1 or newer of the game.
 
 > Burn enemies with waves of flame. Bind to shield yourself from incoming blows.
 
-- **Needle:** every attack is wreathed in flame, and repeated hits set enemies burning.
-  - **Sideways:** a short, fast wave of flame.
-  - **Up:** a wide, low wave overhead.
-  - **Down:** a jet of flame that pushes Hornet upwards for as long as it keeps shooting out.
-    Hold left or right as well to aim it diagonally, which pushes her back too.
-  - **Dash:** a flaming lance. Hornet bounces off enemies it hits.
-    Hold up as well to flip away backwards instead, while a pillar of flame erupts in front
-    of her.
-  - **Charged:** a slam into the ground that erupts in flames. Enemies can't hurt Hornet
-    during the dive.
-- **Bind:** instead of healing straight away, Hornet is shielded for 9 seconds and recovers a
-  mask every 3 seconds. The shield blocks one hit, which ends it early.
+## Moveset
+
+Every needle attack is wreathed in flame, and repeated hits set enemies burning.
+
+### Sideways
+
+A short, fast wave of flame.
+
+![Side slash](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/sideslash-forgemaster.gif)
+
+### Up
+
+A wide, low wave overhead.
+
+![Up slash](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/upslash-forgemaster.gif)
+
+### Down
+
+A jet of flame that pushes Hornet upwards for as long as it keeps shooting out. Hold left or
+right as well to aim it diagonally, which pushes her back too.
+
+![Down slash flame jet](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/downslash-forgemaster.gif)
+
+### Dash
+
+A flaming lance. Hornet bounces off enemies it hits.
+
+![Dash attack](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/dashattack-forgemaster.gif)
+
+Hold up as well to flip away backwards instead, while a pillar of flame erupts in front of her.
+
+![Backflip with a flame pillar](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/dashattack-alt-forgemaster.gif)
+
+### Charged
+
+A slam into the ground that erupts in flames. Enemies can't hurt Hornet during the dive.
+
+![Charged slam](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/needlestrike-forgemaster.gif)
+
+### Bind
+
+Instead of healing straight away, Hornet is shielded for 9 seconds and recovers a mask every 3
+seconds. The shield blocks one hit, which ends it early.
+
+![Shield bind](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/bind-forgemaster.gif)
+
+### Other
+
 - **Passive:** cold builds up 30% slower on Mount Fay.
 - **Tools:** 1 Silk Skill, 1 red, 1 blue and 1 yellow slot, plus 1 red and 2 blue unlocked with
   Memory Lockets.
+
+## Tools
 
 Some tools work differently on this crest:
 
