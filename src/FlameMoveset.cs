@@ -289,19 +289,32 @@ internal static class FlameMoveset
         }
     }
 
-    private static NailAttackBase Enflame(AttackBase attack, Vector2 drift, float perSecond, float size, float duration)
+    /// <param name="growsWithLongNeedle">
+    /// False for attacks that make themselves bigger for Long Needle, so they don't grow twice.
+    /// </param>
+    private static NailAttackBase Enflame(
+        AttackBase attack, Vector2 drift, float perSecond, float size, float duration, bool growsWithLongNeedle = true)
     {
         NailAttackBase nailAttack = attack.GameObject!.GetComponent<NailAttackBase>();
         FlameTrail trail = attack.GameObject!.AddComponent<FlameTrail>();
         trail.Configure(attack.Hitbox, drift, perSecond, size, duration);
 
-        // Uses the current scale for Long Needle as well, in case the settings have changed.
+        // Needleforge turns off the game's own Long Needle scaling, so it's done here instead,
+        // the same way the game does it.
         nailAttack.SetLongNeedleHandled();
         Vector3 scale = nailAttack.scale;
-        Vector3 longNeedleScale = nailAttack.longNeedleScale;
         nailAttack.AttackStarting += () =>
         {
             FlameImbuement.Apply(nailAttack);
+
+            Vector3 longNeedleScale = scale;
+            if (growsWithLongNeedle)
+            {
+                Vector2 grow = GlobalSettings.Gameplay.LongNeedleMultiplier;
+                if (HeroController.instance.cState.upAttacking)
+                    grow = new Vector2(grow.y, grow.x);
+                longNeedleScale = new Vector3(scale.x * grow.x, scale.y * grow.y, scale.z);
+            }
 
             // The game applies these right after this event.
             float size = FlameImbuement.SizeMultiplier;
@@ -321,7 +334,8 @@ internal static class FlameMoveset
         NailSlash slash = attack.GameObject!.GetComponent<NailSlash>();
         slash.AttackStarting += slash.EnemyDamager.EndDamage;
         Enflame(
-            attack, drift: default, perSecond: 170f, size: 0.6f, duration: Settings.JetTravelTime.Value);
+            attack, drift: default, perSecond: 170f, size: 0.6f, duration: Settings.JetTravelTime.Value,
+            growsWithLongNeedle: false);
         attack.GameObject!.AddComponent<FlameJet>().Setup(
             HeroController.instance, slash, attack.GameObject!.GetComponent<FlameTrail>(), lift);
     }
@@ -340,7 +354,9 @@ internal static class FlameMoveset
         slash.EnemyDamager.direction = 90f;
         slash.AttackStarting += slash.EnemyDamager.EndDamage;
         pillar.GetComponent<AudioSource>().pitch = 0.8f;
-        Enflame(Pillar, drift: default, perSecond: 240f, size: 0.8f, duration: Settings.PillarTravelTime.Value);
+        Enflame(
+            Pillar, drift: default, perSecond: 240f, size: 0.8f, duration: Settings.PillarTravelTime.Value,
+            growsWithLongNeedle: false);
         pillar.AddComponent<FlamePillar>().Setup(hc, slash, pillar.GetComponent<FlameTrail>());
         holder.SetActive(true);
     }

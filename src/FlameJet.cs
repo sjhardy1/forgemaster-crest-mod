@@ -43,7 +43,9 @@ internal sealed class FlameJet : MonoBehaviour
 
     private const int TerrainMask = 1 << 8;
 
-    private static float HalfWidth => Settings.JetWidth.Value / 2f;
+    /// <summary>Long Needle makes it wider as well as longer, like the regular slashes.</summary>
+    private static float HalfWidth =>
+        Settings.JetWidth.Value / 2f * (Gameplay.LongNeedleTool.IsEquipped ? Gameplay.LongNeedleMultiplier.y : 1f);
 
     private readonly Vector2[] _area = new Vector2[4];
     private readonly HashSet<Collider2D> _touched = [];

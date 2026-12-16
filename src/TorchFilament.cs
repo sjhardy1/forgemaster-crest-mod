@@ -75,7 +75,9 @@ internal static class TorchFilament
                 ForgemasterCrestPlugin.Log.LogWarning($"Torch Filament can't find \"{path}\".");
         }
 
-        void Refresh() => effects.ForEach(SkillFire.Refresh);
+        SharpdartFire.AddTo(hc);
+
+        void Refresh() => effects.ForEach(effect => SkillFire.Refresh(effect));
         EventRegister.GetRegisterGuaranteed(hc.gameObject, "TOOL EQUIPS CHANGED").ReceivedEvent += Refresh;
         Refresh();
 
@@ -102,7 +104,18 @@ internal static class TorchFilament
                 && !name.EndsWith("firstweaver", StringComparison.Ordinal);
             IsSkillEffect[prefab] = isSkillEffect;
         }
-        if (isSkillEffect)
+        if (!isSkillEffect)
+            return;
+
+        string prefabName = prefab.name;
+        if (prefabName.StartsWith("Hornet Finger Blade", StringComparison.Ordinal))
+            // Several at once that last a while, close to Hornet.
+            SkillFire.Refresh(spawned, density: 0.3f, soundChance: 0.35f);
+        else if (prefabName.StartsWith("Weaver Bomb", StringComparison.Ordinal)
+            || prefabName.StartsWith("bomb_cast", StringComparison.Ordinal))
+            // Rune Rage sets off many blasts.
+            SkillFire.Refresh(spawned, soundChance: 0.15f);
+        else
             SkillFire.Refresh(spawned);
     }
 }
