@@ -23,8 +23,8 @@ A wide, low wave overhead.
 
 ### Down
 
-A jet of flame that pushes Hornet upwards for as long as it keeps shooting out. Hold left or
-right as well to aim it diagonally, which pushes her back too.
+A jet of flame. Hold left or
+right as well to aim it diagonally.
 
 ![Down slash flame jet](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/downslash-forgemaster.gif)
 
