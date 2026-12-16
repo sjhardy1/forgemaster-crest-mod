@@ -16,9 +16,8 @@ Requires version 1.1 or newer of the game.
   - **Charged:** a slam into the ground that erupts in flames. Enemies can't hurt Hornet
     during the dive.
 - **Bind:** instead of healing straight away, Hornet is shielded for 9 seconds and recovers a
-  mask every 3 seconds. The shield blocks one hit, which ends it early. While it
-  lasts, Hornet glows orange and the masks in the HUD are bells.
-- **Warmth:** cold builds up 30% slower, on top of the same effect from Flintslate.
+  mask every 3 seconds. The shield blocks one hit, which ends it early.
+- **Passive:** cold builds up 30% slower on Mount Fay.
 - **Tools:** 1 Silk Skill, 1 red, 1 blue and 1 yellow slot, plus 1 red and 2 blue unlocked with
   Memory Lockets.
 
@@ -46,8 +45,7 @@ continuing is enough. The numbers on this page are the defaults.
 ## Finding the crest
 
 The crest is bound at the altar in the Chapel of the Forgemaster, which is past an arena that
-has to be cleared first. The way in is in the Deep Docks, in the dead end room in the middle of the zone to the right of the locked simple door. Once the crest has been taken, the lights go out, the doors shut for good, and
-Hornet respawns in front of them until she rests at a bench.
+has to be cleared first. The way in is in the Deep Docks, in the dead end room in the middle of the zone to the right of the locked simple door.
 
 Anything lost by dying in the chapel can be picked up outside of its doors.
 
