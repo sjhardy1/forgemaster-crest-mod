@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -30,6 +32,36 @@ internal static class Art
         }
         tex.LoadImage(bytes.ToArray());
         return tex;
+    }
+
+    /// <summary>
+    /// One of the game's own textures, by name: from memory if something already uses it,
+    /// otherwise from the asset bundles that the game has loaded.
+    /// </summary>
+    internal static Texture2D? FindGameTexture(string name)
+    {
+        Texture2D? texture = Resources.FindObjectsOfTypeAll<Texture2D>().FirstOrDefault(t => t.name == name);
+        if (texture)
+            return texture;
+        string suffix = "/" + name + ".png";
+        foreach (AssetBundle bundle in AssetBundle.GetAllLoadedAssetBundles())
+        {
+            if (!bundle || bundle.isStreamedSceneAssetBundle)
+                continue;
+            string[] names;
+            try
+            {
+                names = bundle.GetAllAssetNames();
+            }
+            catch (Exception)
+            {
+                continue;
+            }
+            string? path = Array.Find(names, n => n.EndsWith(suffix, StringComparison.Ordinal));
+            if (path != null && bundle.LoadAsset<Texture2D>(path) is Texture2D found && found)
+                return found;
+        }
+        return null;
     }
 
     internal static Sprite LoadSprite(string name, float pixelsPerUnit, bool mipmaps = false)

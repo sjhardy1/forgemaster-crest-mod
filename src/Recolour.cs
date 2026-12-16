@@ -104,7 +104,8 @@ internal static class Recolour
 
     private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 
-    private static Texture2D CopyRegion(Texture2D atlas, Vector2 uvMin, Vector2 uvSize)
+    /// <summary>A readable copy of part of a texture, which the game's own usually aren't.</summary>
+    internal static Texture2D CopyRegion(Texture2D atlas, Vector2 uvMin, Vector2 uvSize)
     {
         int width = Mathf.Max(1, Mathf.RoundToInt(uvSize.x * atlas.width));
         int height = Mathf.Max(1, Mathf.RoundToInt(uvSize.y * atlas.height));
