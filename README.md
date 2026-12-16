@@ -85,6 +85,8 @@ continuing is enough. The numbers on this page are the defaults.
 The crest is bound at the altar in the Chapel of the Forgemaster, which is past an arena that
 has to be cleared first. The way in is in the Deep Docks, in the dead end room in the middle of the zone to the right of the locked simple door.
 
+![Location](https://raw.githubusercontent.com/sjhardy1/forgemaster-crest-mod/master/media/forgemaster-location.png)
+
 Anything lost by dying in the chapel can be picked up outside of its doors.
 
 Rest at a bench before removing the mod if the crest was the last thing you got. The game would
