@@ -1,0 +1,10 @@
+{
+    "CREST_NAME": "Maître de forge",
+    "CREST_DESC": "Permet de brûler les ennemis avec des vagues de flammes. Tisser pour se protéger des coups.",
+    "TORCH_NAME": "Flammine",
+    "TORCH_DESC": "Filament embrasé par la flamme du Maître de forge. Enflamme les compétences de soie, qui brûlent les ennemis qu’elles frappent.",
+    "LOCKET_FORGE_DAUGHTER_DESC": "Ce bel ouvrage a peut-être l’air d’un simple bibelot, mais il renferme un savoir qui pourrait vous être utile.",
+    "LOCKET_TWELFTH_ARCHITECT_DESC": "Vous désirez une part de m-m-mon savoir ? Très bien.",
+    "LOCKET_JUBILANA_DESC": "Vous savez, le savoir n’a pas de prix. Ce bibelot rempli de souvenirs est une véritable affaire, vous ne trouvez pas ?",
+    "CHAPEL_TITLE": "|Chapelle|Du Maître de forge"
+}

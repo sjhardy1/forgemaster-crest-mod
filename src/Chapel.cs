@@ -360,13 +360,15 @@ internal static class Chapel
 
     private static void AddAreaTitle(Scene scene)
     {
-        const string vanilla = "CHAPEL_REAPER";
         const string ours = "CHAPEL_FORGEMASTER";
         if (!Language._currentEntrySheets.TryGetValue("Titles", out Dictionary<string, string> titles))
             return;
-        titles[$"{ours}_SUPER"] = titles.TryGetValue($"{vanilla}_SUPER", out string super) ? super : "Chapel of the";
-        titles[$"{ours}_MAIN"] = new LocalisedString($"Mods.{ForgemasterCrestPlugin.Id}", "CREST_NAME");
-        titles[$"{ours}_SUB"] = "";
+        // Languages split the title differently (some have nothing above the main line, some
+        // continue below it), so the translation holds all three lines: "upper|main|lower".
+        string[] lines = ((string)new LocalisedString($"Mods.{ForgemasterCrestPlugin.Id}", "CHAPEL_TITLE")).Split('|');
+        titles[$"{ours}_SUPER"] = lines.Length > 1 ? lines[0].Trim() : "";
+        titles[$"{ours}_MAIN"] = (lines.Length > 1 ? lines[1] : lines[0]).Trim();
+        titles[$"{ours}_SUB"] = lines.Length > 2 ? lines[2].Trim() : "";
 
         GameObject title = new("Area Title Controller");
         title.SetActive(false);
