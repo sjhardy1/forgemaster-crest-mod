@@ -105,6 +105,14 @@ properly, turn on `LockCrestOnNextLoad` in the mod's config file. It locks the c
 next time a save file is loaded, reopens the chapel, gives back the lockets that were used on it,
 and turns itself off.
 
+## Languages
+
+English, French, German, Italian, Spanish, Brazilian Portuguese, Russian, Japanese, Korean,
+Simplified Chinese and Traditional Chinese, following the game's language setting. The
+translations haven't been checked by native speakers, so corrections are welcome. The
+text is in `languages/` next to the mod's `.dll`, one file per language (`zh_tw.json` is
+Traditional Chinese).
+
 ## Building
 
 Requires the .NET 10 SDK.
