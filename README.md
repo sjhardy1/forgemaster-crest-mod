@@ -133,6 +133,10 @@ The build copies the mod into that folder if it exists, and writes a Thunderstor
 - SilksongPrepatcher
 - I18N
 
+## Feedback
+
+Feel free to contact me on discord @greatbabyred
+
 ## Credits
 
 Thank you to u/SeventhSunV7 for creating the crest icon.

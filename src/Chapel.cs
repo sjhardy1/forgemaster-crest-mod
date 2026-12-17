@@ -103,8 +103,8 @@ internal static class Chapel
 
     internal static void Init()
     {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-        SceneManager.sceneUnloaded += OnSceneUnloaded;
+        SceneEvents.Loaded += OnSceneLoaded;
+        SceneEvents.Unloaded += OnSceneUnloaded;
     }
 
     /// <returns>Whether to go on with the transition now.</returns>
@@ -177,7 +177,11 @@ internal static class Chapel
         try
         {
             if (scene.name == EntranceScene)
+            {
                 SetUpEntrance(scene);
+                ForgemasterCrestPlugin.Log.LogInfo(
+                    $"Set up the Chapel of the Forgemaster's entrance, {(ChapelShrine.IsCrestTaken ? "shut" : "open")}.");
+            }
             else if (Current != null && scene.name == Current.Template)
                 SetUpRoom(scene);
         }
