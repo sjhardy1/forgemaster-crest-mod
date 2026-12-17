@@ -32,10 +32,10 @@ outdir = "./dist"
 source = "./temp"
 target = "/"
 
-# additional files and directories can be added to the package like this:
-# [[build.copy]]
-# source = "./CHANGELOG.md"
-# target = "/"
+# Paths are relative to this folder, so files in the repository root start with "../".
+[[build.copy]]
+source = "../CHANGELOG.md"
+target = "/CHANGELOG.md"
 
 
 [publish]
