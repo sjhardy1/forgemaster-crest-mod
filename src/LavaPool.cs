@@ -31,7 +31,7 @@ internal sealed class LavaPool : MonoBehaviour
     private BoxCollider2D _box = null!;
     private LavaBox _lava = null!;
     private SurfaceWaterRegion? _surface;
-    private MeshRenderer[]? _visibleLava, _allVisibleLava;
+    private MeshRenderer[]? _visibleLava;
     private float _surfaceOffset = UsualSurface;
     private float _lastY;
     private float _stillTime = SettleTime;
@@ -132,14 +132,16 @@ internal sealed class LavaPool : MonoBehaviour
 
     /// <summary>
     /// How high the lava appears to reach at a place, counting every layer of it, including the
-    /// ones in front of Hornet. Anything below that looks like it's in the lava.
+    /// ones in front of Hornet. Anything below that looks like it's in the lava. The "LavaTop"
+    /// layers don't count: they're a glow that fades out well below the top of their bounds, so
+    /// ground they reach over (like the block in Dock_04) still looks like it's above the lava.
     /// </summary>
     internal float GetVisibleTop(float x)
     {
-        _allVisibleLava ??= FindVisibleLava("LavaBase", "LavaTop");
+        _visibleLava ??= FindVisibleLava("LavaBase");
         float hitboxTop = Bounds.max.y;
         float top = hitboxTop + UsualSurface;
-        foreach (MeshRenderer lava in _allVisibleLava)
+        foreach (MeshRenderer lava in _visibleLava)
         {
             if (!lava || !lava.enabled || !lava.gameObject.activeInHierarchy)
                 continue;
