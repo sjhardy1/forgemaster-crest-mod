@@ -15,12 +15,15 @@ internal static class ForgeShieldPatches
     [HarmonyPostfix]
     private static void RemoveBindHeal(HeroController __instance)
     {
-        PlayMakerFSM bind = __instance.gameObject.GetFsmPreprocessed("Bind")!;
-        FsmInt healAmount = bind.GetIntVariable("Heal Amount")!;
-        bind.GetState("Heal")!.InsertMethod(0, () =>
+        Guarded.Run(() =>
         {
-            if (ForgemasterCrestPlugin.Crest.IsEquipped)
-                healAmount.Value = 0;
-        });
+            PlayMakerFSM bind = __instance.gameObject.GetFsmPreprocessed("Bind")!;
+            FsmInt healAmount = bind.GetIntVariable("Heal Amount")!;
+            bind.GetState("Heal")!.InsertMethod(0, () => Guarded.Run(() =>
+            {
+                if (ForgemasterCrestPlugin.Crest.IsEquipped)
+                    healAmount.Value = 0;
+            }, "keeping the bind from healing"));
+        }, "keeping the bind from healing");
     }
 }

@@ -85,11 +85,11 @@ internal static class TorchFilament
         PlayMakerFSM skills = hc.silkSpecialFSM;
         FsmGameObject[] crossSlashes = skills.FsmVariables.GameObjectVariables
             .Where(variable => variable.Name.Contains("Cross Slash")).ToArray();
-        skills.GetState("Parry Cross Slash")?.InsertMethod(0, () =>
+        skills.GetState("Parry Cross Slash")?.InsertMethod(0, () => Guarded.Run(() =>
         {
             foreach (FsmGameObject crossSlash in crossSlashes)
                 SkillFire.Refresh(crossSlash.Value);
-        });
+        }, "setting Cross Stitch alight"));
     }
 
     internal static void OnSpawned(GameObject prefab, GameObject spawned)

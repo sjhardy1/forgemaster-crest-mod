@@ -1,3 +1,7 @@
+## Unreleased
+- Fixed dash attacks not working with Silksong Multiplayer (SSMP)
+- Improved resiliency against errors from other mods: moves now end cleanly instead of leaving Hornet stuck
+
 ## v0.1.2
 - Fixed an issue where the Chapel could fail to load in
 

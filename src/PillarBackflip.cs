@@ -13,7 +13,7 @@ namespace ForgemasterCrest;
 /// front of her. Runs as a single state of her "Sprint" FSM, so anything that interrupts a vanilla
 /// dash attack also exits this cleanly.
 /// </summary>
-internal sealed class PillarBackflip : FsmStateAction
+internal sealed class PillarBackflip : GuardedAction
 {
     private const string StateName = "Forgemaster Backflip", EventName = "FORGEMASTER BACKFLIP";
 
@@ -37,14 +37,18 @@ internal sealed class PillarBackflip : FsmStateAction
         backflip.AddAction(new PillarBackflip());
         backflip.AddTransition(FsmEvent.Finished.Name, "Regain Control Normal");
         start.AddTransition(EventName, StateName);
+        // If that can't be told, it's a plain dash attack.
         start.InsertMethod(firstCheck, () =>
         {
-            if (ForgemasterCrestPlugin.Crest.IsEquipped && InputHandler.Instance.inputActions.Up.IsPressed)
+            bool backflip = false;
+            Guarded.Run(() => backflip = ForgemasterCrestPlugin.Crest.IsEquipped && InputHandler.Instance.inputActions.Up.IsPressed,
+                "checking for the backflip");
+            if (backflip)
                 fsm.SendEvent(EventName);
         });
     }
 
-    public override void OnEnter()
+    protected override void Begin()
     {
         _hc = HeroController.instance;
         _timer = 0f;
@@ -73,7 +77,7 @@ internal sealed class PillarBackflip : FsmStateAction
             pillar!.Erupt(_side);
     }
 
-    public override void OnUpdate()
+    protected override void Step()
     {
         _timer += Time.deltaTime;
         bool falling = _timer > Settings.BackflipTime.Value / 2f;
@@ -92,7 +96,7 @@ internal sealed class PillarBackflip : FsmStateAction
         }
     }
 
-    public override void OnExit() => _hc.AffectedByGravity(true);
+    protected override void End() => _hc.AffectedByGravity(true);
 
     /// <summary>An arc that takes Hornet back to the height where she started.</summary>
     private void Move()

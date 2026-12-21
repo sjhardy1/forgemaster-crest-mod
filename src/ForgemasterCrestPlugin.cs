@@ -13,6 +13,8 @@ namespace ForgemasterCrest;
 [BepInDependency("org.silksong-modding.fsmutil", "0.3.17")]
 [BepInDependency("org.silksong-modding.prepatcher", "1.4.0")]
 [BepInDependency("org.silksong-modding.i18n", "1.1.1")]
+// Not needed, but loading after it lets this patch it if it's there: see MultiplayerCrestPatch.
+[BepInDependency(MultiplayerCrestPatch.PluginId, BepInDependency.DependencyFlags.SoftDependency)]
 public partial class ForgemasterCrestPlugin : BaseUnityPlugin
 {
     /// <summary>Internal crest name. Written to save files, so don't change it after release.</summary>
@@ -62,7 +64,7 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
         Chapel.Init();
 
         Harmony harmony = new(Id);
-        harmony.PatchAll(typeof(ForgemasterCrestPlugin).Assembly);
+        Guarded.PatchAll(harmony, typeof(ForgemasterCrestPlugin).Assembly);
         ShieldDamagePatch.Apply(harmony);
 
         Logger.LogInfo($"Plugin {Name} ({Id}) has loaded!");

@@ -37,27 +37,33 @@ internal static class DownBlastPull
         hc.AffectedByGravity(gravityApplies: false);
         BounceShared.controlVersion = HeroController.ControlVersion;
         BounceShared.pullingCount++;
-        hc.AnimCtrl.animator.PlayFromFrame(hc.AnimCtrl.GetClip("Pod Bounce"), 0);
 
-        WaitForFixedUpdate wait = new();
-        float progress = 0f;
-        // Something else can take control of Hornet in the meantime, for example if she gets hurt.
-        while (progress < 1f && BounceShared.controlVersion == HeroController.ControlVersion)
+        // Hornet gets control back however this ends, even if something in it goes wrong.
+        try
         {
-            progress = Mathf.Min(progress + Time.fixedDeltaTime / duration, 1f);
-            // Starts at 1.5 times the average speed and ends at half of it.
-            body.MovePosition(Vector2.Lerp(from, to, progress * (1.5f - 0.5f * progress)));
-            // These would run out before she arrives.
-            hc.StartDownspikeInvulnerability();
-            GameCameras.instance.cameraTarget.ShorterDetach();
-            yield return wait;
+            hc.AnimCtrl.animator.PlayFromFrame(hc.AnimCtrl.GetClip("Pod Bounce"), 0);
+            WaitForFixedUpdate wait = new();
+            float progress = 0f;
+            // Something else can take control of Hornet in the meantime, for example if she gets hurt.
+            while (progress < 1f && BounceShared.controlVersion == HeroController.ControlVersion)
+            {
+                progress = Mathf.Min(progress + Time.fixedDeltaTime / duration, 1f);
+                // Starts at 1.5 times the average speed and ends at half of it.
+                body.MovePosition(Vector2.Lerp(from, to, progress * (1.5f - 0.5f * progress)));
+                // These would run out before she arrives.
+                hc.StartDownspikeInvulnerability();
+                GameCameras.instance.cameraTarget.ShorterDetach();
+                yield return wait;
+            }
         }
-
-        if (BounceShared.controlVersion == HeroController.ControlVersion)
-            hc.RegainControl();
-        hc.StartAnimationControl(BounceShared.animationVersion);
-        hc.AffectedByGravity(gravityApplies: true);
-        BounceShared.pullingCount--;
+        finally
+        {
+            if (BounceShared.controlVersion == HeroController.ControlVersion)
+                hc.RegainControl();
+            hc.StartAnimationControl(BounceShared.animationVersion);
+            hc.AffectedByGravity(gravityApplies: true);
+            BounceShared.pullingCount--;
+        }
     }
 
     /// <summary>The game never moves Hornet down or backwards for this.</summary>

@@ -8,7 +8,7 @@ namespace ForgemasterCrest;
 /// erupt. Runs as a single state of the hero's "Nail Arts" FSM, so anything that interrupts
 /// a vanilla charged attack (taking damage, leaving the room) also exits this cleanly.
 /// </summary>
-internal sealed class ForgeSlam : FsmStateAction
+internal sealed class ForgeSlam : GuardedAction
 {
     private const float MaxFallTime = 3f;
 
@@ -23,7 +23,7 @@ internal sealed class ForgeSlam : FsmStateAction
 
     private static GameObject Root => ForgemasterCrestPlugin.Crest.Moveset.ChargedSlash!.GameObject!;
 
-    public override void OnEnter()
+    protected override void Begin()
     {
         _hc = HeroController.instance;
         _hc.RelinquishControl();
@@ -35,7 +35,7 @@ internal sealed class ForgeSlam : FsmStateAction
         Enter(Phase.Antic, ForgeAnimations.SlamAntic);
     }
 
-    public override void OnUpdate()
+    protected override void Step()
     {
         _timer += Time.deltaTime;
         switch (_phase)
@@ -67,7 +67,7 @@ internal sealed class ForgeSlam : FsmStateAction
         }
     }
 
-    public override void OnExit()
+    protected override void End()
     {
         FlameMoveset.Plunge.EndAttack();
         FlameMoveset.Eruption.EndAttack();

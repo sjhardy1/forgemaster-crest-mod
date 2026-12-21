@@ -40,7 +40,9 @@ internal static class HotCoals
             // Goes after a check for cutscenes.
             choice.InsertMethod(1, () =>
             {
-                if (Tools.MagmaBell)
+                bool immune = false;
+                Guarded.Run(() => immune = Tools.MagmaBell, "checking for Magma Bell");
+                if (immune)
                     __instance.SendEvent(ImmuneEvent);
             });
         }
