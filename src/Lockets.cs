@@ -11,7 +11,10 @@ namespace ForgemasterCrest;
 /// </summary>
 internal static class Lockets
 {
-    private const string LocketName = "Crest Socket Unlocker";
+    internal const string LocketName = "Crest Socket Unlocker";
+
+    /// <summary>The Twelfth Architect's, which is also left beside him once he's gone: see <see cref="ArchitectLocket"/>.</summary>
+    internal const string ArchitectId = "Locket Twelfth Architect";
 
     private sealed class Offer(string stockName, string id, string descriptionKey, ConfigEntry<int> price)
     {
@@ -30,7 +33,7 @@ internal static class Lockets
     private static readonly Offer[] Offers =
     [
         new("Forgedaughter Stock", "Locket Forge Daughter", "LOCKET_FORGE_DAUGHTER_DESC", Settings.ForgeDaughterPrice),
-        new("Architect Stock", "Locket Twelfth Architect", "LOCKET_TWELFTH_ARCHITECT_DESC", Settings.TwelfthArchitectPrice),
+        new("Architect Stock", ArchitectId, "LOCKET_TWELFTH_ARCHITECT_DESC", Settings.TwelfthArchitectPrice),
         new("City Merchant Stock", "Locket Jubilana", "LOCKET_JUBILANA_DESC", Settings.JubilanaPrice),
     ];
 
@@ -39,20 +42,24 @@ internal static class Lockets
 
     internal static bool IsLocket(ShopItem item) => Find(item) != null;
 
-    internal static bool IsBought(ShopItem item) =>
-        Find(item) is { } offer && SceneData.instance.PersistentBools.GetValueOrDefault(SaveScene, offer.Id);
+    internal static bool IsBought(ShopItem item) => Find(item) is { } offer && IsBought(offer.Id);
+
+    /// <summary>Whether the locket with this id has been bought, or picked up instead.</summary>
+    internal static bool IsBought(string id) => SceneData.instance.PersistentBools.GetValueOrDefault(SaveScene, id);
 
     internal static void MarkBought(ShopItem item)
     {
-        if (Find(item) is not { } offer)
-            return;
+        if (Find(item) is { } offer)
+            MarkBought(offer.Id);
+    }
+
+    internal static void MarkBought(string id) =>
         SceneData.instance.PersistentBools.SetValue(new PersistentItemData<bool>
         {
             SceneName = SaveScene,
-            ID = offer.Id,
+            ID = id,
             Value = true,
         });
-    }
 
     internal static ShopItem[] AddTo(string stockName, ShopItem[] stock)
     {

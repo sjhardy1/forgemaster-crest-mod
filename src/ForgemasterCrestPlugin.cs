@@ -62,6 +62,7 @@ public partial class ForgemasterCrestPlugin : BaseUnityPlugin
         Crest.BindCompleteEvent += ForgeShield.Raise;
 
         Chapel.Init();
+        ArchitectLocket.Init();
 
         Harmony harmony = new(Id);
         Guarded.PatchAll(harmony, typeof(ForgemasterCrestPlugin).Assembly);

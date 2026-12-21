@@ -1,4 +1,5 @@
-## Unreleased
+## v0.1.3
+- Fixed the Twelfth Architect's memory locket being unobtainable once he's gone: it now lies in front of his chair
 - Fixed dash attacks not working with Silksong Multiplayer (SSMP)
 - Improved resiliency against errors from other mods: moves now end cleanly instead of leaving Hornet stuck
 

@@ -100,6 +100,9 @@ Three more Memory Lockets are for sale, so there are enough to open all of its s
 | Twelfth Architect | 500 Rosaries |
 | Jubilana | 550 Rosaries |
 
+If the Twelfth Architect is already gone, its Memory Locket lies on the floor in front of its chair
+instead, for free.
+
 If your save file already has the crest from an earlier version and you'd like to find it
 properly, turn on `LockCrestOnNextLoad` in the mod's config file. It locks the crest again the
 next time a save file is loaded, reopens the chapel, gives back the lockets that were used on it,
