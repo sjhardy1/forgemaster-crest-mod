@@ -1,3 +1,8 @@
+## Unreleased
+- The needle strike now counts as heavy damage, like the Hunter, Reaper, Beast and Shaman crests' needle strikes
+- Added support for Crest Wheel 1.1.4 and later: the crest has its own place on the wheel
+- Fixed the down attack bouncing Hornet off the Sawtooth Circlet's spikes, which let her climb forever
+
 ## v0.1.3
 - Fixed the Twelfth Architect's memory locket being unobtainable once he's gone: it now lies in front of his chair
 - Fixed dash attacks not working with Silksong Multiplayer (SSMP)

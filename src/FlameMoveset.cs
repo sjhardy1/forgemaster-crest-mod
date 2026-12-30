@@ -144,6 +144,7 @@ internal static class FlameMoveset
             Scale = new Vector2(0.9f, 1.4f),
             StunDamage = 0.5f,
             KnockbackMult = 0.5f,
+            SpecialDamageTypes = HeavyStrike.SpecialTypes,
         };
         Eruption = new ChargedAttack.Step
         {
@@ -159,6 +160,7 @@ internal static class FlameMoveset
             KnockbackMult = 1f,
             CameraShakeIndex = 0,
             ScreenFlashIndex = 0,
+            SpecialDamageTypes = HeavyStrike.SpecialTypes,
         };
         moveset.ChargedSlash = new ChargedAttack
         {
@@ -364,7 +366,9 @@ internal static class FlameMoveset
     /// <param name="direction">Which way enemies are knocked, in degrees.</param>
     private static void PrepareSlamStep(ChargedAttack.Step step, float direction)
     {
-        step.GameObject!.GetComponent<DamageEnemies>().direction = direction;
+        DamageEnemies damager = step.GameObject!.GetComponent<DamageEnemies>();
+        damager.direction = direction;
+        HeavyStrike.Apply(damager);
         // Recoiling off enemies would interrupt the slam.
         step.GameObject!.GetComponent<NailSlash>().dontAddRecoiler = true;
     }

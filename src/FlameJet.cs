@@ -114,6 +114,14 @@ internal sealed class FlameJet : MonoBehaviour
     /// </summary>
     internal bool IsFirstTouch(Collider2D other) => _touched.Add(other);
 
+    /// <summary>
+    /// Whether it's one of Hornet's own hitboxes, which go with her wherever she goes. The game's
+    /// down attacks bounce off anything that's an attack, and the jet starts inside Hornet: the
+    /// spikes that the Sawtooth Circlet puts around her on a double jump would bounce her every
+    /// time, which also gives back her double jump, so she could climb forever.
+    /// </summary>
+    internal bool IsHornets(Collider2D other) => other.transform.IsChildOf(_hc.transform);
+
     /// <summary>Whether this is the rest of a cancelled jet, which mustn't bounce Hornet.</summary>
     internal bool IsLeftOver => _burning && _leftOver;
 
@@ -437,7 +445,7 @@ internal static class FlameJetTouchPatch
 {
     [HarmonyPrefix]
     private static bool OnlyOnce(HeroDownAttack __instance, Collider2D otherCollider) =>
-        !__instance.TryGetComponent(out FlameJet jet) || jet.IsFirstTouch(otherCollider);
+        !__instance.TryGetComponent(out FlameJet jet) || (!jet.IsHornets(otherCollider) && jet.IsFirstTouch(otherCollider));
 }
 
 /// <summary>Every bounce off an enemy or a pod goes through this, right before Hornet moves.</summary>
